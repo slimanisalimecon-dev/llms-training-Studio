@@ -35,6 +35,7 @@ import {
   importColabOrKaggleResults,
   prepareColabOrKaggleBundle,
 } from './server/colabKaggleBridge.ts';
+import { runAgentTest } from './server/agentRunner.ts';
 import type { MetricPoint, ModelCatalogItem } from './src/types.ts';
 
 const app = express();
@@ -1096,6 +1097,33 @@ app.post('/api/agents', (req: Request, res: Response) => {
   db.agents.unshift(agent);
   saveDb(db);
   res.status(201).json(agent);
+});
+
+app.post('/api/agents/:id/test', async (req: Request, res: Response) => {
+  try {
+    const mode =
+      req.body?.mode === 'endpoint' || req.body?.mode === 'gemini' || req.body?.mode === 'rag-tool'
+        ? req.body.mode
+        : 'rag-tool';
+    const result = await runAgentTest({
+      agentId: req.params.id,
+      message: typeof req.body?.message === 'string' ? req.body.message : '',
+      mode,
+      includeAllWorkspaceKnowledge:
+        typeof req.body?.includeAllWorkspaceKnowledge === 'boolean'
+          ? req.body.includeAllWorkspaceKnowledge
+          : undefined,
+      endpointUrl: typeof req.body?.endpointUrl === 'string' ? req.body.endpointUrl : undefined,
+      apiKey: typeof req.body?.apiKey === 'string' ? req.body.apiKey : undefined,
+      modelOverride: typeof req.body?.modelOverride === 'string' ? req.body.modelOverride : undefined,
+    });
+    res.json(result);
+  } catch (err) {
+    const statusCode = (err as Error & { statusCode?: number }).statusCode || 500;
+    res.status(statusCode).json({
+      error: err instanceof Error ? err.message : 'Agent test execution failed.',
+    });
+  }
 });
 
 app.get('/api/workflows/library', (req: Request, res: Response) => {

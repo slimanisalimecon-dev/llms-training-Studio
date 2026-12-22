@@ -899,6 +899,7 @@ export interface StudioDatabase {
   announcements?: PlatformAnnouncement[];
   notificationPrefs?: NotificationPreferences;
   suspendedMemberIds?: string[];
+  domainAgentsSeeded?: boolean;
   systemErrors?: { id: string; code: string; route: string; message: string; createdAt: string }[];
   secretsVault: Record<string, string>; // Encrypted at rest, NEVER sent to frontend
 }

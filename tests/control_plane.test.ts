@@ -16,6 +16,7 @@ import {
   prepareColabOrKaggleBundle,
 } from '../server/colabKaggleBridge.ts';
 import { auditTrainingRun } from '../server/trainingAuditor.ts';
+import { runAgentTest } from '../server/agentRunner.ts';
 import {
   isSafeArtifactPath,
   mapLegacyStatusToLifecycle,
@@ -319,8 +320,23 @@ describe('Part 4 Document Intelligence, Hybrid RAG & Agent Factory', () => {
     assert.equal(report.piiWarningsCount, 1);
   });
 
-  test('provides all 16 editable Agent Factory templates', () => {
-    assert.equal(AGENT_FACTORY_TEMPLATES.length, 16);
+  test('provides 40+ editable multi-domain Agent Factory templates', () => {
+    assert.ok(AGENT_FACTORY_TEMPLATES.length >= 40);
+    const categories = new Set(AGENT_FACTORY_TEMPLATES.map((t) => t.category));
+    for (const reqCat of [
+      'Programming',
+      'Music & Audio',
+      'Video & Images',
+      'Writing & Languages',
+      'Tracking & Ops',
+      'Math & Physics',
+      'Medicine & Science',
+      'Economics & Finance',
+      'Law & Governance',
+      'Games & 3D',
+    ]) {
+      assert.ok(categories.has(reqCat), `Missing template category: ${reqCat}`);
+    }
   });
 });
 
@@ -898,5 +914,40 @@ describe('Part 9 Phase 8 Multi-Agent Workflow DAG Validator', () => {
     assert.ok(dummyRes.checks.some((c) => c.id === 'binary_weights' && c.status === 'fail'));
   });
 });
+
+describe('Agent Factory Test Console Runner', () => {
+  test('executes local RAG + Memory + Tool pipeline without requiring external LLM billing', async () => {
+    const db = loadDb();
+    const targetAgent = db.agents[0];
+    assert.ok(targetAgent);
+    const res = await runAgentTest({
+      agentId: targetAgent.id,
+      message: 'Explain Unsloth QLoRA and price elasticity of demand',
+      mode: 'rag-tool',
+      includeAllWorkspaceKnowledge: true,
+    });
+    assert.equal(res.mode, 'rag-tool');
+    assert.ok(res.retrievedChunks.length >= 1);
+    assert.ok(res.toolTraces.length >= 1);
+    assert.ok(res.reply.includes('Retrieved Grounded Evidence'));
+  });
+
+  test('blocks cloud metadata endpoints in endpoint mode', async () => {
+    const db = loadDb();
+    const targetAgent = db.agents[0];
+    assert.ok(targetAgent);
+    await assert.rejects(
+      () =>
+        runAgentTest({
+          agentId: targetAgent.id,
+          message: 'Test SSFR guard',
+          mode: 'endpoint',
+          endpointUrl: 'http://169.254.169.254/latest/meta-data',
+        }),
+      /Invalid or blocked endpoint URL/
+    );
+  });
+});
+
 
 

@@ -1,5 +1,18 @@
 import React, { useEffect, useState } from 'react';
-import { Bot, CheckCircle2, Cpu, Plus, Send, Trash2, XCircle } from 'lucide-react';
+import {
+  BookmarkCheck,
+  Bot,
+  CheckCircle2,
+  Cpu,
+  Database,
+  Plus,
+  Search,
+  Send,
+  Sparkles,
+  Trash2,
+  Wrench,
+  XCircle,
+} from 'lucide-react';
 import type {
   AgentMemoryEntry,
   AgentRecord,
@@ -24,6 +37,34 @@ interface CompatibilityReport {
   note: string;
 }
 
+interface AgentToolTrace {
+  tool: string;
+  arguments: Record<string, unknown>;
+  resultSummary: string;
+  matched: boolean;
+}
+
+interface AgentRetrievedChunk {
+  sourceName: string;
+  origin: string;
+  chunkIndex: number;
+  score: number;
+  text: string;
+}
+
+interface AgentTestResponse {
+  agentId: string;
+  agentName: string;
+  modelLabel: string;
+  mode: 'rag-tool' | 'endpoint' | 'gemini';
+  provenance: string;
+  latencyMs: number;
+  reply: string;
+  retrievedChunks: AgentRetrievedChunk[];
+  memoryHits: AgentMemoryEntry[];
+  toolTraces: AgentToolTrace[];
+}
+
 export const AgentStudioView: React.FC<AgentStudioViewProps> = ({
   projectId,
   agents,
@@ -35,6 +76,9 @@ export const AgentStudioView: React.FC<AgentStudioViewProps> = ({
   const [showCreate, setShowCreate] = useState(false);
   const [templates, setTemplates] = useState<AgentTemplate[]>([]);
   const [templateCat, setTemplateCat] = useState('All');
+  const [templateQuery, setTemplateQuery] = useState('');
+  const [agentQuery, setAgentQuery] = useState('');
+  const [installingTplId, setInstallingTplId] = useState<string | null>(null);
 
   // Create form state
   const [name, setName] = useState('');
@@ -50,10 +94,17 @@ export const AgentStudioView: React.FC<AgentStudioViewProps> = ({
   const [detailTab, setDetailTab] = useState<'test' | 'memory' | 'compatibility'>('test');
 
   // Test console state
+  const [testMode, setTestMode] = useState<'rag-tool' | 'endpoint' | 'gemini'>('rag-tool');
+  const [includeAllWorkspaceKnowledge, setIncludeAllWorkspaceKnowledge] = useState(true);
+  const [endpointUrl, setEndpointUrl] = useState('http://localhost:8000/v1/chat/completions');
+  const [endpointApiKey, setEndpointApiKey] = useState('');
+  const [endpointModelOverride, setEndpointModelOverride] = useState('');
   const [testInput, setTestInput] = useState('');
-  const [testReply, setTestReply] = useState('');
+  const [testResult, setTestResult] = useState<AgentTestResponse | null>(null);
   const [testError, setTestError] = useState<string | null>(null);
   const [testing, setTesting] = useState(false);
+  const [savingEval, setSavingEval] = useState(false);
+  const [evalSavedMsg, setEvalSavedMsg] = useState<string | null>(null);
 
   // Memory state
   const [memories, setMemories] = useState<AgentMemoryEntry[]>([]);
@@ -81,16 +132,74 @@ export const AgentStudioView: React.FC<AgentStudioViewProps> = ({
       .then((d) => setMemories(d.memories || []))
       .catch(() => setMemories([]));
     setCompatReport(null);
+    setTestResult(null);
+    setTestError(null);
+    setEvalSavedMsg(null);
+    setIncludeAllWorkspaceKnowledge(active.knowledgeSourceIds.length === 0);
   }, [active?.id]);
 
   const categories = ['All', ...Array.from(new Set(templates.map((t) => t.category)))];
-  const visibleTemplates =
-    templateCat === 'All' ? templates : templates.filter((t) => t.category === templateCat);
+  const visibleTemplates = templates.filter((t) => {
+    const matchCat = templateCat === 'All' || t.category === templateCat;
+    const q = templateQuery.trim().toLowerCase();
+    const matchQ =
+      !q ||
+      t.name.toLowerCase().includes(q) ||
+      t.role.toLowerCase().includes(q) ||
+      t.category.toLowerCase().includes(q) ||
+      t.description.toLowerCase().includes(q);
+    return matchCat && matchQ;
+  });
+
+  const filteredAgents = agents.filter((a) => {
+    const q = agentQuery.trim().toLowerCase();
+    if (!q) return true;
+    return (
+      a.name.toLowerCase().includes(q) ||
+      a.role.toLowerCase().includes(q) ||
+      a.modelLabel.toLowerCase().includes(q) ||
+      a.description.toLowerCase().includes(q)
+    );
+  });
+
+  async function installTemplateDirectly(t: AgentTemplate) {
+    setInstallingTplId(t.id);
+    try {
+      const model = models.find((m) => m.id === modelId);
+      const res = await fetch('/api/agents', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          projectId,
+          name: t.name,
+          role: `${t.category} · ${t.role}`,
+          description: t.description,
+          systemPrompt: t.systemPrompt,
+          modelId: model?.id || '',
+          modelLabel: model?.name || 'unsloth/Qwen3-8B-unsloth-bnb-4bit',
+          isFineTuned: Boolean(model),
+          improvementMethod: model ? 'QLoRA Fine-Tuned' : 'Prompt Only',
+          knowledgeSourceIds: linkedKs,
+          tools: t.recommendedTools,
+          temperature: t.suggestedTemp,
+          memoryEnabled: true,
+        }),
+      });
+      if (res.ok) {
+        const created = (await res.json()) as AgentRecord;
+        setSelectedId(created.id);
+        setShowCreate(false);
+        onRefresh();
+      }
+    } finally {
+      setInstallingTplId(null);
+    }
+  }
 
   async function createAgent(e: React.FormEvent) {
     e.preventDefault();
     const model = models.find((m) => m.id === modelId);
-    await fetch('/api/agents', {
+    const res = await fetch('/api/agents', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
@@ -112,6 +221,10 @@ export const AgentStudioView: React.FC<AgentStudioViewProps> = ({
         memoryEnabled: true,
       }),
     });
+    if (res.ok) {
+      const created = (await res.json()) as AgentRecord;
+      setSelectedId(created.id);
+    }
     setShowCreate(false);
     setName('');
     setRole('');
@@ -120,48 +233,89 @@ export const AgentStudioView: React.FC<AgentStudioViewProps> = ({
     onRefresh();
   }
 
-  async function testAgent(e: React.FormEvent) {
-    e.preventDefault();
-    if (!active || !testInput.trim()) return;
+  async function deleteAgent(agentId: string) {
+    if (agents.length <= 1) return;
+    const res = await fetch(`/api/v1/agents/${encodeURIComponent(agentId)}`, { method: 'DELETE' });
+    if (res.ok) {
+      if (selectedId === agentId) {
+        const next = agents.find((a) => a.id !== agentId);
+        setSelectedId(next?.id || '');
+      }
+      onRefresh();
+    }
+  }
+
+  async function executeTest(promptOverride?: string, modeOverride?: 'rag-tool' | 'endpoint' | 'gemini') {
+    const query = (promptOverride ?? testInput).trim();
+    const runMode = modeOverride ?? testMode;
+    if (!active || !query) return;
+    if (promptOverride !== undefined) setTestInput(promptOverride);
+    if (modeOverride !== undefined) setTestMode(modeOverride);
+
     setTesting(true);
     setTestError(null);
-    setTestReply('');
+    setTestResult(null);
+    setEvalSavedMsg(null);
     try {
-      let context = '';
-      if (active.knowledgeSourceIds.length > 0) {
-        const kr = await fetch('/api/knowledge/retrieve', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ query: testInput, sourceIds: active.knowledgeSourceIds }),
-        });
-        if (kr.ok) {
-          const kd = await kr.json();
-          if (kd.results?.length) {
-            context = kd.results
-              .map((r: { sourceName: string; chunkIndex: number; text: string }) => `[${r.sourceName} #${r.chunkIndex}] ${r.text}`)
-              .join('\n');
-          }
-        }
-      }
-      const memContext = memories.length
-        ? `\nWorkspace Memory:\n${memories.slice(0, 6).map((m) => `- ${m.key}: ${m.value}`).join('\n')}`
-        : '';
-      const res = await fetch('/api/assistant/chat', {
+      const res = await fetch(`/api/agents/${encodeURIComponent(active.id)}/test`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          message: testInput,
-          context: (context ? `Retrieved Knowledge:\n${context}` : '') + memContext || undefined,
-          systemPrompt: `${active.systemPrompt}\n\nNote: Testing agent configuration "${active.name}" (${active.modelLabel}).`,
+          message: query,
+          mode: runMode,
+          includeAllWorkspaceKnowledge,
+          endpointUrl: runMode === 'endpoint' ? endpointUrl : undefined,
+          apiKey: runMode === 'endpoint' && endpointApiKey.trim() ? endpointApiKey.trim() : undefined,
+          modelOverride:
+            runMode === 'endpoint' && endpointModelOverride.trim() ? endpointModelOverride.trim() : undefined,
         }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Agent test failed');
-      setTestReply(data.reply + (context ? `\n\n---\nSources consulted:\n${context}` : ''));
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}: Agent test failed`);
+      setTestResult(data as AgentTestResponse);
     } catch (err) {
-      setTestError(err instanceof Error ? err.message : 'Unable to execute test');
+      setTestError(err instanceof Error ? err.message : 'Unable to execute agent test');
     } finally {
       setTesting(false);
+    }
+  }
+
+  async function testAgent(e: React.FormEvent) {
+    e.preventDefault();
+    await executeTest();
+  }
+
+  async function saveResultToEvalLab() {
+    if (!active || !testResult) return;
+    setSavingEval(true);
+    setEvalSavedMsg(null);
+    try {
+      const primaryTool = testResult.toolTraces[0];
+      const res = await fetch('/api/agent-evals', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          projectId,
+          agentId: active.id,
+          taskName: `Test Console · ${active.name}`,
+          inputPrompt: testInput.trim(),
+          modelResponse: testResult.provenance,
+          selectedTool: primaryTool?.tool || 'knowledge_search',
+          toolArguments: JSON.stringify(primaryTool?.arguments || {}),
+          toolResult: primaryTool?.resultSummary || 'Executed via Agent Factory Test Console.',
+          finalAnswer: testResult.reply,
+          taskCompleted: true,
+          toolCorrect: testResult.toolTraces.every((t) => t.matched),
+          latencyMs: testResult.latencyMs,
+          tokensUsed: Math.max(24, Math.round(testResult.reply.length / 4)),
+        }),
+      });
+      if (res.ok) {
+        setEvalSavedMsg('Saved trace to Agent Performance Lab.');
+        onRefresh();
+      }
+    } finally {
+      setSavingEval(false);
     }
   }
 
@@ -207,6 +361,15 @@ export const AgentStudioView: React.FC<AgentStudioViewProps> = ({
     }
   }
 
+  const quickPrompts = active
+    ? [
+        `Summarize available sources and tools for ${active.role}`,
+        active.knowledgeSourceIds.length > 0 || knowledgeSources.length > 0
+          ? 'Search workspace knowledge for Unsloth QLoRA and elasticity metrics'
+          : `Validate readiness of ${active.modelLabel} with tools: ${active.tools.slice(0, 2).join(', ') || 'knowledge_search'}`,
+      ]
+    : [];
+
   return (
     <div className="max-w-7xl mx-auto space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
@@ -215,7 +378,7 @@ export const AgentStudioView: React.FC<AgentStudioViewProps> = ({
             Agent Factory
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            Build AI agents from 16 editable templates bound to Unsloth adapters, RAG knowledge bases, and configurable agent memory.
+            Build and test AI agents from {templates.length || 42} editable domain templates across Programming, Music, Video, Audio, Images, Writing, Tracking, Math, Physics, Medicine, Economics, Law & Games.
           </p>
         </div>
         <button
@@ -223,7 +386,7 @@ export const AgentStudioView: React.FC<AgentStudioViewProps> = ({
           className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium self-start sm:self-auto"
         >
           <Plus className="w-3.5 h-3.5" />
-          <span>New Agent / Templates</span>
+          <span>New Agent / Templates ({templates.length || 42})</span>
         </button>
       </div>
 
@@ -232,48 +395,88 @@ export const AgentStudioView: React.FC<AgentStudioViewProps> = ({
           onSubmit={createAgent}
           className="p-5 rounded-lg bg-white dark:bg-[#12151d] border border-emerald-500/30 space-y-4 text-xs"
         >
-          <div className="space-y-2">
+          <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-semibold text-slate-900 dark:text-white">
-                16 Editable Agent Factory Templates
+                {templates.length} Editable Domain Templates
               </span>
-              <div className="flex flex-wrap gap-1">
-                {categories.map((cat) => (
-                  <button
-                    key={cat}
-                    type="button"
-                    onClick={() => setTemplateCat(cat)}
-                    className={`px-2 py-0.5 rounded text-[11px] ${
-                      templateCat === cat
-                        ? 'bg-emerald-600 text-white'
-                        : 'bg-slate-100 dark:bg-[#181d27] text-slate-500'
-                    }`}
-                  >
-                    {cat}
-                  </button>
-                ))}
+              <div className="relative w-full sm:w-64">
+                <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                <input
+                  value={templateQuery}
+                  onChange={(e) => setTemplateQuery(e.target.value)}
+                  placeholder="Search music, math, law, games..."
+                  className="w-full pl-8 pr-2.5 py-1.5 rounded bg-slate-50 dark:bg-[#171b24] border border-slate-200 dark:border-white/[0.08] text-[11px]"
+                />
               </div>
             </div>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-2 max-h-48 overflow-y-auto pr-1">
-              {visibleTemplates.map((t) => (
+            <div className="flex flex-wrap gap-1">
+              {categories.map((cat) => (
                 <button
+                  key={cat}
                   type="button"
-                  key={t.id}
-                  onClick={() => {
-                    setName(t.name);
-                    setRole(t.role);
-                    setDescription(t.description);
-                    setSystemPrompt(t.systemPrompt);
-                    setToolsInput(t.recommendedTools.join(', '));
-                    setTemperature(t.suggestedTemp);
-                  }}
-                  className="text-left p-2.5 rounded bg-slate-50 dark:bg-[#171b24] border border-slate-200 dark:border-white/[0.06] hover:border-emerald-500/50 transition-colors"
+                  onClick={() => setTemplateCat(cat)}
+                  className={`px-2 py-0.5 rounded text-[11px] transition-colors ${
+                    templateCat === cat
+                      ? 'bg-emerald-600 text-white'
+                      : 'bg-slate-100 dark:bg-[#181d27] text-slate-500 hover:text-slate-900 dark:hover:text-slate-200'
+                  }`}
                 >
-                  <div className="font-medium text-slate-900 dark:text-slate-100 truncate">
-                    {t.name}
-                  </div>
-                  <div className="text-[10px] text-slate-500 mt-0.5 line-clamp-1">{t.role}</div>
+                  {cat}
                 </button>
+              ))}
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 max-h-64 overflow-y-auto pr-1">
+              {visibleTemplates.map((t) => (
+                <div
+                  key={t.id}
+                  className="p-2.5 rounded bg-slate-50 dark:bg-[#171b24] border border-slate-200 dark:border-white/[0.06] hover:border-emerald-500/40 transition-colors flex flex-col justify-between gap-2"
+                >
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setName(t.name);
+                      setRole(`${t.category} · ${t.role}`);
+                      setDescription(t.description);
+                      setSystemPrompt(t.systemPrompt);
+                      setToolsInput(t.recommendedTools.join(', '));
+                      setTemperature(t.suggestedTemp);
+                    }}
+                    className="text-left"
+                  >
+                    <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium">
+                      {t.category}
+                    </div>
+                    <div className="font-medium text-slate-900 dark:text-slate-100 truncate mt-0.5">
+                      {t.name}
+                    </div>
+                    <div className="text-[10px] text-slate-500 mt-0.5 line-clamp-2">{t.description}</div>
+                  </button>
+                  <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-200/70 dark:border-white/[0.05]">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setName(t.name);
+                        setRole(`${t.category} · ${t.role}`);
+                        setDescription(t.description);
+                        setSystemPrompt(t.systemPrompt);
+                        setToolsInput(t.recommendedTools.join(', '));
+                        setTemperature(t.suggestedTemp);
+                      }}
+                      className="text-[10px] text-slate-500 hover:text-slate-900 dark:hover:text-slate-200"
+                    >
+                      Customize
+                    </button>
+                    <button
+                      type="button"
+                      disabled={installingTplId === t.id}
+                      onClick={() => installTemplateDirectly(t)}
+                      className="px-2 py-0.5 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[10px] font-medium disabled:opacity-50"
+                    >
+                      {installingTplId === t.id ? 'Adding...' : '+ Add'}
+                    </button>
+                  </div>
+                </div>
               ))}
             </div>
           </div>
@@ -359,29 +562,57 @@ export const AgentStudioView: React.FC<AgentStudioViewProps> = ({
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div className="lg:col-span-4 space-y-2">
-          {agents.map((a) => (
-            <button
+        <div className="lg:col-span-4 space-y-2.5">
+          <div className="relative">
+            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              value={agentQuery}
+              onChange={(e) => setAgentQuery(e.target.value)}
+              placeholder={`Search ${agents.length} domain agents...`}
+              className="w-full pl-8 pr-3 py-2 rounded-lg bg-white dark:bg-[#12151d] border border-slate-200 dark:border-white/[0.08] text-xs"
+            />
+          </div>
+          <div className="space-y-2 max-h-[680px] overflow-y-auto pr-1">
+          {filteredAgents.map((a) => (
+            <div
               key={a.id}
-              onClick={() => setSelectedId(a.id)}
-              className={`w-full text-left p-4 rounded-lg border transition-colors ${
+              className={`w-full rounded-lg border transition-colors ${
                 active?.id === a.id
                   ? 'bg-emerald-500/10 border-emerald-500/40'
                   : 'bg-white dark:bg-[#12151d] border-slate-200 dark:border-white/[0.08]'
               }`}
             >
-              <div className="flex items-center gap-2 text-xs font-semibold text-slate-900 dark:text-slate-100">
-                <Bot className="w-4 h-4 text-emerald-500" />
-                <span>{a.name}</span>
+              <div className="p-4 flex items-start justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={() => setSelectedId(a.id)}
+                  className="flex-1 text-left min-w-0"
+                >
+                  <div className="flex items-center gap-2 text-xs font-semibold text-slate-900 dark:text-slate-100">
+                    <Bot className="w-4 h-4 text-emerald-500 shrink-0" />
+                    <span className="truncate">{a.name}</span>
+                  </div>
+                  <div className="text-[11px] text-slate-500 mt-1">
+                    {a.role} · {a.improvementMethod}
+                  </div>
+                  <div className="text-[11px] font-mono text-slate-500 mt-0.5 truncate">
+                    {a.modelLabel}
+                  </div>
+                </button>
+                {agents.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => deleteAgent(a.id)}
+                    title="Delete agent"
+                    className="p-1 text-slate-400 hover:text-rose-500 shrink-0"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                )}
               </div>
-              <div className="text-[11px] text-slate-500 mt-1">
-                {a.role} · {a.improvementMethod}
-              </div>
-              <div className="text-[11px] font-mono text-slate-500 mt-0.5 truncate">
-                {a.modelLabel}
-              </div>
-            </button>
+            </div>
           ))}
+          </div>
         </div>
 
         <div className="lg:col-span-8 space-y-4">
@@ -417,6 +648,7 @@ export const AgentStudioView: React.FC<AgentStudioViewProps> = ({
                 ] as const).map(([tabId, label]) => (
                   <button
                     key={tabId}
+                    type="button"
                     onClick={() => {
                       setDetailTab(tabId);
                       if (tabId === 'compatibility' && !compatReport) checkCompatibility();
@@ -435,11 +667,93 @@ export const AgentStudioView: React.FC<AgentStudioViewProps> = ({
               {detailTab === 'test' && (
                 <form
                   onSubmit={testAgent}
-                  className="p-5 rounded-lg bg-white dark:bg-[#12151d] border border-slate-200 dark:border-white/[0.08] space-y-3"
+                  className="p-5 rounded-lg bg-white dark:bg-[#12151d] border border-slate-200 dark:border-white/[0.08] space-y-3.5 text-xs"
                 >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-semibold text-slate-900 dark:text-slate-100">
+                      Execution Runtime
+                    </span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {([
+                        ['rag-tool', 'RAG + Memory + Tools'],
+                        ['endpoint', 'Live Model Endpoint'],
+                        ['gemini', 'Cloud Gemini'],
+                      ] as const).map(([modeId, modeLabel]) => (
+                        <button
+                          key={modeId}
+                          type="button"
+                          onClick={() => {
+                            setTestMode(modeId);
+                            setTestError(null);
+                          }}
+                          className={`px-2.5 py-1 rounded text-[11px] font-medium border transition-colors ${
+                            testMode === modeId
+                              ? 'bg-emerald-600 border-emerald-600 text-white'
+                              : 'bg-slate-50 dark:bg-[#171b24] border-slate-200 dark:border-white/[0.08] text-slate-600 dark:text-slate-300'
+                          }`}
+                        >
+                          {modeLabel}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
                   <p className="text-[11px] text-slate-500">
-                    Retrieves matching knowledge chunks and active workspace memory entries. (Prompt/RAG edits do not alter underlying fine-tuned weights.)
+                    {testMode === 'rag-tool' &&
+                      'Runs real workspace RAG retrieval, agent memory lookup, and declared tool execution locally with zero paid API dependency.'}
+                    {testMode === 'endpoint' &&
+                      'Sends your agent system prompt, retrieved knowledge, and memories to a live OpenAI-compatible server (vLLM, llama.cpp, Ollama, or Colab tunnel).'}
+                    {testMode === 'gemini' &&
+                      'Routes prompt + RAG context + memories through server-side Gemini Interactions API when active billing/quota is available.'}
                   </p>
+
+                  {testMode === 'endpoint' && (
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-2 p-3 rounded bg-slate-50 dark:bg-[#171b24] border border-slate-200 dark:border-white/[0.06]">
+                      <input
+                        value={endpointUrl}
+                        onChange={(e) => setEndpointUrl(e.target.value)}
+                        placeholder="http://localhost:8000/v1/chat/completions"
+                        className="md:col-span-2 px-2.5 py-1.5 font-mono text-[11px] rounded bg-white dark:bg-[#12151d] border border-slate-200 dark:border-white/[0.08]"
+                      />
+                      <input
+                        value={endpointModelOverride}
+                        onChange={(e) => setEndpointModelOverride(e.target.value)}
+                        placeholder={`Model (${active.modelLabel})`}
+                        className="px-2.5 py-1.5 font-mono text-[11px] rounded bg-white dark:bg-[#12151d] border border-slate-200 dark:border-white/[0.08]"
+                      />
+                      <input
+                        type="password"
+                        value={endpointApiKey}
+                        onChange={(e) => setEndpointApiKey(e.target.value)}
+                        placeholder="Optional Bearer token for external OpenAI endpoint"
+                        className="md:col-span-3 px-2.5 py-1.5 font-mono text-[11px] rounded bg-white dark:bg-[#12151d] border border-slate-200 dark:border-white/[0.08]"
+                      />
+                    </div>
+                  )}
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                    <label className="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
+                      <input
+                        type="checkbox"
+                        checked={includeAllWorkspaceKnowledge}
+                        onChange={(e) => setIncludeAllWorkspaceKnowledge(e.target.checked)}
+                      />
+                      <span>Include project Knowledge & Research documents if agent has 0 linked sources</span>
+                    </label>
+                    <div className="flex flex-wrap gap-1.5">
+                      {quickPrompts.map((qp, idx) => (
+                        <button
+                          key={idx}
+                          type="button"
+                          onClick={() => executeTest(qp)}
+                          className="px-2 py-0.5 rounded bg-slate-100 dark:bg-[#171b24] hover:border-emerald-500/40 border border-slate-200 dark:border-white/[0.08] text-slate-600 dark:text-slate-300 text-[10px]"
+                        >
+                          Quick Test {idx + 1}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
                   <div className="flex gap-2">
                     <input
                       value={testInput}
@@ -450,17 +764,100 @@ export const AgentStudioView: React.FC<AgentStudioViewProps> = ({
                     <button
                       type="submit"
                       disabled={testing || !testInput.trim()}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-emerald-600 text-white text-xs font-medium disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium disabled:opacity-50"
                     >
                       <Send className="w-3.5 h-3.5" />
                       <span>{testing ? 'Running...' : 'Test'}</span>
                     </button>
                   </div>
-                  {testError && <div className="text-xs text-rose-500">{testError}</div>}
-                  {testReply && (
-                    <pre className="p-3 rounded bg-slate-50 dark:bg-[#0d1017] border border-slate-200 dark:border-white/[0.06] text-xs whitespace-pre-wrap leading-relaxed">
-                      {testReply}
-                    </pre>
+
+                  {testError && (
+                    <div className="p-3 rounded bg-rose-500/10 border border-rose-500/30 text-xs text-rose-500 space-y-2">
+                      <div>{testError}</div>
+                      {testMode !== 'rag-tool' && (
+                        <button
+                          type="button"
+                          onClick={() => executeTest(undefined, 'rag-tool')}
+                          className="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-emerald-600 text-white text-[11px] font-medium"
+                        >
+                          <Sparkles className="w-3 h-3" />
+                          <span>Run with Local RAG + Memory + Tools instead</span>
+                        </button>
+                      )}
+                    </div>
+                  )}
+
+                  {testResult && (
+                    <div className="space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded bg-emerald-500/10 border border-emerald-500/25 text-[11px]">
+                        <div className="flex flex-wrap items-center gap-2 text-emerald-700 dark:text-emerald-300 font-medium">
+                          <span>{testResult.provenance}</span>
+                          <span>·</span>
+                          <span className="font-mono">{testResult.latencyMs} ms</span>
+                          <span>·</span>
+                          <span>{testResult.retrievedChunks.length} RAG chunk(s)</span>
+                          <span>·</span>
+                          <span>{testResult.memoryHits.length} memory hit(s)</span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={saveResultToEvalLab}
+                          disabled={savingEval}
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-emerald-600 text-white text-[11px] font-medium disabled:opacity-50"
+                        >
+                          <BookmarkCheck className="w-3 h-3" />
+                          <span>{savingEval ? 'Saving...' : 'Save to Eval Lab'}</span>
+                        </button>
+                      </div>
+
+                      {evalSavedMsg && (
+                        <div className="text-[11px] text-emerald-600 dark:text-emerald-400">
+                          {evalSavedMsg}
+                        </div>
+                      )}
+
+                      <pre className="p-3.5 rounded bg-slate-50 dark:bg-[#0d1017] border border-slate-200 dark:border-white/[0.06] text-xs whitespace-pre-wrap leading-relaxed font-mono">
+                        {testResult.reply}
+                      </pre>
+
+                      {(testResult.toolTraces.length > 0 || testResult.retrievedChunks.length > 0) && (
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-[11px]">
+                          <div className="p-3 rounded bg-slate-50 dark:bg-[#171b24] border border-slate-200 dark:border-white/[0.06] space-y-1.5">
+                            <div className="flex items-center gap-1.5 font-semibold text-slate-900 dark:text-slate-100">
+                              <Wrench className="w-3.5 h-3.5 text-emerald-500" />
+                              <span>Executed Tools ({testResult.toolTraces.length})</span>
+                            </div>
+                            {testResult.toolTraces.map((tr, i) => (
+                              <div key={i} className="border-t border-slate-200 dark:border-white/[0.06] pt-1.5">
+                                <div className="font-mono text-emerald-600 dark:text-emerald-400">{tr.tool}</div>
+                                <div className="text-slate-500 mt-0.5">{tr.resultSummary}</div>
+                              </div>
+                            ))}
+                          </div>
+
+                          <div className="p-3 rounded bg-slate-50 dark:bg-[#171b24] border border-slate-200 dark:border-white/[0.06] space-y-1.5">
+                            <div className="flex items-center gap-1.5 font-semibold text-slate-900 dark:text-slate-100">
+                              <Database className="w-3.5 h-3.5 text-emerald-500" />
+                              <span>Retrieved Passages ({testResult.retrievedChunks.length})</span>
+                            </div>
+                            {testResult.retrievedChunks.length === 0 ? (
+                              <div className="text-slate-500 pt-1">
+                                No matching passages found for this query.
+                              </div>
+                            ) : (
+                              testResult.retrievedChunks.map((ch, i) => (
+                                <div key={i} className="border-t border-slate-200 dark:border-white/[0.06] pt-1.5">
+                                  <div className="font-mono text-slate-700 dark:text-slate-300">
+                                    {ch.sourceName} #{ch.chunkIndex} (score {ch.score})
+                                  </div>
+                                  <div className="text-slate-500 line-clamp-2 mt-0.5">{ch.text}</div>
+                                </div>
+                              ))
+                            )}
+                          </div>
+                        </div>
+                      )}
+                    </div>
                   )}
                 </form>
               )}
@@ -516,6 +913,7 @@ export const AgentStudioView: React.FC<AgentStudioViewProps> = ({
                             <div className="text-slate-700 dark:text-slate-300 break-words">{m.value}</div>
                           </div>
                           <button
+                            type="button"
                             onClick={() => deleteMemory(m.id)}
                             className="text-slate-400 hover:text-rose-500 shrink-0"
                           >
@@ -536,6 +934,7 @@ export const AgentStudioView: React.FC<AgentStudioViewProps> = ({
                       <span>Adapter & Inference Engine Compatibility</span>
                     </div>
                     <button
+                      type="button"
                       onClick={checkCompatibility}
                       disabled={compatLoading || !active.modelId}
                       className="px-3 py-1 rounded bg-slate-100 dark:bg-[#171b24] hover:text-emerald-500"
