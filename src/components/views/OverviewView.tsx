@@ -50,28 +50,55 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ db, lang, onNavigate
 
   return (
     <div className="max-w-7xl mx-auto space-y-6">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-200 dark:border-white/[0.08] pb-5">
-        <div>
-          <p className="text-xs font-medium text-emerald-600 dark:text-emerald-400 mb-1">
-            {lang === 'ar' ? 'مساحة مجانية أولاً · محرك Unsloth' : 'Free-First Workspace · Unsloth Training Engine'}
-          </p>
-          <h1 className="text-2xl lg:text-3xl font-display font-bold tracking-tight text-slate-900 dark:text-white">
-            UNSLOTH CLOUD STUDIO
-          </h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400 mt-1 max-w-2xl">
-            {lang === 'ar'
-              ? 'منصة متكاملة لتدريب النماذج عبر Unsloth، توليد دفاتر Colab وKaggle، تتبع التجارب، وبناء الوكلاء الذكيين.'
-              : 'Train, evaluate, and deploy fine-tuned LLMs and multi-agent workflows powered by Unsloth, Hugging Face, Google Colab, and Kaggle.'}
-          </p>
+      {/* Branded Hero Banner */}
+      <div className="relative overflow-hidden rounded-xl border border-slate-200 dark:border-white/[0.08] bg-[#0b0d12]">
+        <img
+          src="/src/assets/images/unsloth_studio_banner_1797976914899.jpg"
+          alt="Unsloth Cloud Studio Banner"
+          referrerPolicy="no-referrer"
+          className="absolute inset-0 w-full h-full object-cover opacity-55 pointer-events-none"
+        />
+        <div className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-4 p-5 lg:p-6 bg-gradient-to-r from-[#0b0d12]/90 via-[#0b0d12]/75 to-[#0b0d12]/60">
+          <div className="flex items-start gap-4">
+            <img
+              src="/src/assets/images/unsloth_studio_logo_1797976914268.jpg"
+              alt="Unsloth Cloud Studio Logo"
+              referrerPolicy="no-referrer"
+              className="w-12 h-12 rounded-lg object-cover border border-emerald-500/40 shrink-0 hidden sm:block"
+            />
+            <div>
+              <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-emerald-400 mb-1">
+                <span>
+                  {lang === 'ar'
+                    ? 'مساحة مجانية أولاً · محرك Unsloth · خادم MCP شامل'
+                    : 'Free-First Workspace · Unsloth Engine · Universal MCP'}
+                </span>
+                <span className="text-slate-500">·</span>
+                <span className="text-slate-300 font-normal">Developed by Slimani Salim</span>
+              </div>
+              <h1 className="text-2xl lg:text-3xl font-display font-bold tracking-tight text-white">
+                UNSLOTH CLOUD STUDIO
+              </h1>
+              <p className="text-xs font-mono text-emerald-300/90 mt-1">
+                {lang === 'ar'
+                  ? 'درّب بذكاء. شغّل بلا قيود. انشر في كل مكان.'
+                  : 'Train Lighter. Stream Trillions. Deploy Anywhere.'}
+              </p>
+              <p className="text-sm text-slate-300 mt-1.5 max-w-2xl">
+                {lang === 'ar'
+                  ? 'منصة متكاملة لتدريب النماذج عبر Unsloth، توليد دفاتر Colab وKaggle، تتبع التجارب، وبناء الوكلاء الذكيين.'
+                  : 'Train, evaluate, and deploy fine-tuned LLMs and multi-agent workflows powered by Unsloth, Hugging Face, Google Colab, and Kaggle.'}
+              </p>
+            </div>
+          </div>
+          <button
+            onClick={() => onNavigate('unsloth-training')}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium whitespace-nowrap shrink-0 self-start md:self-auto"
+          >
+            <span>{lang === 'ar' ? 'بدء تدريب جديد' : 'Configure Training'}</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </button>
         </div>
-        <button
-          onClick={() => onNavigate('unsloth-training')}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium whitespace-nowrap shrink-0 self-start md:self-auto"
-        >
-          <span>{lang === 'ar' ? 'بدء تدريب جديد' : 'Configure Training'}</span>
-          <ArrowRight className="w-3.5 h-3.5" />
-        </button>
       </div>
 
       {/* KPI Strip */}

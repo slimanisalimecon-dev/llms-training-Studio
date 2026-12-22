@@ -29,6 +29,7 @@ import { validateWorkflowGraph } from './server/workflowEngine.ts';
 import { MODEL_DOMAINS } from './server/modelCatalog.ts';
 import { WORKFLOW_LIBRARY } from './server/workflowLibrary.ts';
 import { attachTrainingWebSocket } from './server/wsHub.ts';
+import { getMcpPlatformManifest, handleMcpJsonRpc, type JsonRpcRequest } from './server/mcpServer.ts';
 import type { MetricPoint, ModelCatalogItem } from './src/types.ts';
 
 const app = express();
@@ -1851,6 +1852,56 @@ app.get('/api/openapi.json', (_req: Request, res: Response) => {
 
 app.get('/api/release-readiness', (_req: Request, res: Response) => {
   res.json({ gates: RELEASE_READINESS_GATES });
+});
+
+// ---------- Universal MCP (Model Context Protocol) Endpoint ----------
+app.options('/mcp', (_req: Request, res: Response) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, Mcp-Session-Id');
+  res.status(204).end();
+});
+
+app.get('/mcp', (req: Request, res: Response) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  const accept = req.headers.accept || '';
+  const proto = req.headers['x-forwarded-proto'] || req.protocol || 'http';
+  const host = req.headers.host || 'localhost:3000';
+  const endpoint = `${proto}://${host}/mcp`;
+
+  if (accept.includes('text/event-stream')) {
+    res.setHeader('Content-Type', 'text/event-stream');
+    res.setHeader('Cache-Control', 'no-cache');
+    res.setHeader('Connection', 'keep-alive');
+    res.write(`event: endpoint\ndata: ${endpoint}\n\n`);
+    const timer = setInterval(() => {
+      res.write(`: ping ${Date.now()}\n\n`);
+    }, 25000);
+    req.on('close', () => clearInterval(timer));
+    return;
+  }
+
+  res.json(getMcpPlatformManifest(endpoint, process.cwd()));
+});
+
+app.post('/mcp', async (req: Request, res: Response) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, Mcp-Session-Id');
+  const body = req.body as JsonRpcRequest | JsonRpcRequest[];
+  if (Array.isArray(body)) {
+    const replies = (await Promise.all(body.map((item) => handleMcpJsonRpc(item)))).filter(Boolean);
+    if (replies.length === 0) return res.status(202).end();
+    return res.json(replies);
+  }
+  const reply = await handleMcpJsonRpc(body);
+  if (!reply) return res.status(202).end();
+  return res.json(reply);
+});
+
+app.get('/api/mcp/manifest', (req: Request, res: Response) => {
+  const proto = req.headers['x-forwarded-proto'] || req.protocol || 'http';
+  const host = req.headers.host || 'localhost:3000';
+  res.json(getMcpPlatformManifest(`${proto}://${host}/mcp`, process.cwd()));
 });
 
 // ---------- Vite / Static Serving ----------

@@ -9,6 +9,7 @@ import { buildOptimizerProfiles, estimateGpuMemory } from '../server/memoryEstim
 import { encryptSecret, loadDb, sanitizeDbForClient } from '../server/store.ts';
 import { EXTENDED_UNSLOTH_CATALOG } from '../server/modelCatalog.ts';
 import { WORKFLOW_LIBRARY } from '../server/workflowLibrary.ts';
+import { getMcpPlatformManifest, handleMcpJsonRpc } from '../server/mcpServer.ts';
 import {
   isSafeArtifactPath,
   mapLegacyStatusToLifecycle,
@@ -656,5 +657,58 @@ describe('Part 9 Phase 8 Multi-Agent Workflow DAG Validator', () => {
       assert.ok(bp.titleAr.length > 0 && bp.descriptionAr.length > 0);
     }
   });
+
+  test('universal MCP server handles initialize, tools/list, tools/call, resources, and multi-platform manifest', async () => {
+    const initRes = await handleMcpJsonRpc({
+      jsonrpc: '2.0',
+      id: 1,
+      method: 'initialize',
+      params: { protocolVersion: '2025-03-26' },
+    });
+    assert.ok(initRes?.result);
+    assert.equal((initRes?.result as { serverInfo: { name: string } }).serverInfo.name, 'unsloth-cloud-studio');
+
+    const toolsRes = await handleMcpJsonRpc({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
+    const tools = (toolsRes?.result as { tools: Array<{ name: string }> }).tools;
+    assert.equal(tools.length, 10);
+
+    const searchRes = await handleMcpJsonRpc({
+      jsonrpc: '2.0',
+      id: 3,
+      method: 'tools/call',
+      params: { name: 'search_hf_models', arguments: { domain: 'trading', limit: 5 } },
+    });
+    const parsedSearch = JSON.parse(
+      (searchRes?.result as { content: Array<{ text: string }> }).content[0].text
+    );
+    assert.ok(parsedSearch.curated.length >= 3);
+
+    const cRes = await handleMcpJsonRpc({
+      jsonrpc: '2.0',
+      id: 4,
+      method: 'tools/call',
+      params: { name: 'inspect_c_streaming_engine', arguments: {} },
+    });
+    const parsedC = JSON.parse((cRes?.result as { content: Array<{ text: string }> }).content[0].text);
+    assert.equal(parsedC.available, true);
+
+    const resRead = await handleMcpJsonRpc({
+      jsonrpc: '2.0',
+      id: 5,
+      method: 'resources/read',
+      params: { uri: 'unsloth://catalog/models' },
+    });
+    assert.ok(resRead?.result);
+
+    const manifest = getMcpPlatformManifest('http://localhost:3000/mcp', '/opt/unsloth-cloud-studio');
+    assert.equal(manifest.server.author, 'Slimani Salim');
+    assert.ok(manifest.clientConfigs.claudeDesktop);
+    assert.ok(manifest.clientConfigs.cursor);
+    assert.ok(manifest.clientConfigs.vscode);
+    assert.ok(manifest.clientConfigs.windsurf);
+    assert.ok(manifest.clientConfigs.zed);
+    assert.ok(manifest.clientConfigs.cline);
+  });
 });
+
 

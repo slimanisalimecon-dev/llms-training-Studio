@@ -9,7 +9,6 @@ import {
   Bot,
   Boxes,
   BrainCircuit,
-  Code2,
   Cpu,
   Database,
   FileCode2,
@@ -233,13 +232,21 @@ export const StudioShell: React.FC<StudioShellProps> = ({
             className="flex items-center gap-2.5 text-start whitespace-nowrap shrink-0"
             title="Unsloth Studio"
           >
-            <div className="w-7 h-7 rounded-md bg-emerald-600/15 border border-emerald-500/30 flex items-center justify-center text-emerald-500 shrink-0">
-              <Code2 className="w-4 h-4" />
-            </div>
+            <img
+              src="/src/assets/images/unsloth_studio_logo_1797976914268.jpg"
+              alt="Unsloth Cloud Studio Logo"
+              referrerPolicy="no-referrer"
+              className="w-7 h-7 rounded-md object-cover border border-emerald-500/30 shrink-0"
+            />
             {!sidebarCollapsed && (
-              <span className="font-display font-semibold text-sm tracking-tight text-slate-900 dark:text-slate-100">
-                Unsloth Studio
-              </span>
+              <div className="min-w-0">
+                <div className="font-display font-semibold text-sm tracking-tight text-slate-900 dark:text-slate-100 leading-tight">
+                  Unsloth Studio
+                </div>
+                <div className="text-[10px] text-emerald-600 dark:text-emerald-400 truncate leading-tight">
+                  Train Lighter. Deploy Anywhere.
+                </div>
+              </div>
             )}
           </button>
           <button
@@ -318,8 +325,11 @@ export const StudioShell: React.FC<StudioShellProps> = ({
         </nav>
 
         {!sidebarCollapsed && (
-          <div className="px-4 py-3 border-t border-slate-200 dark:border-white/[0.08] text-[11px] text-slate-500 dark:text-slate-400 shrink-0">
-            {tr('Free Workspace · Unsloth Engine', 'مساحة مجانية · محرك Unsloth', 'Espace gratuit · Moteur Unsloth')}
+          <div className="px-4 py-3 border-t border-slate-200 dark:border-white/[0.08] text-[11px] text-slate-500 dark:text-slate-400 shrink-0 space-y-0.5">
+            <div>{tr('Free Workspace · Unsloth Engine', 'مساحة مجانية · محرك Unsloth', 'Espace gratuit · Moteur Unsloth')}</div>
+            <div className="text-[10px] text-slate-400 dark:text-slate-500">
+              Developed by <span className="text-slate-600 dark:text-slate-300 font-medium">Slimani Salim</span>
+            </div>
           </div>
         )}
       </aside>
