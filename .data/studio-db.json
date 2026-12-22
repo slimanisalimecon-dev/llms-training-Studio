@@ -33,6 +33,222 @@
   ],
   "datasets": [
     {
+      "id": "ds-7173ec78",
+      "projectId": "proj-econ-ar",
+      "name": "mcp-train",
+      "format": "JSONL",
+      "templateType": "Instruction/Response",
+      "version": "v1.0",
+      "sizeBytes": 126,
+      "rowCount": 1,
+      "estimatedTokens": 32,
+      "trainSplit": 90,
+      "valSplit": 10,
+      "testSplit": 0,
+      "status": "Validated",
+      "tags": [
+        "mcp-bridge",
+        "alpaca",
+        "csv"
+      ],
+      "classDistribution": [
+        {
+          "label": "alpaca",
+          "count": 1,
+          "color": "#10b981"
+        }
+      ],
+      "validationIssues": {
+        "duplicates": 0,
+        "missingFields": 0,
+        "invalidLines": 0,
+        "notes": [
+          "Converted from CSV to ALPACA via Colab/Kaggle MCP Bridge."
+        ]
+      },
+      "sampleRows": [
+        {
+          "instruction": "Summarize QLoRA",
+          "input": "4-bit NF4",
+          "output": "QLoRA freezes base weights in 4-bit and trains LoRA adapters."
+        }
+      ],
+      "rawContent": "{\"instruction\":\"Summarize QLoRA\",\"input\":\"4-bit NF4\",\"output\":\"QLoRA freezes base weights in 4-bit and trains LoRA adapters.\"}",
+      "source": "Uploaded",
+      "versionHistory": [
+        {
+          "version": "v1.0",
+          "note": "Converted from CSV to ALPACA",
+          "author": "MCP Bridge",
+          "timestamp": "2026-12-22T22:28:05.595Z"
+        }
+      ],
+      "createdAt": "2026-12-22T22:28:05.595Z",
+      "updatedAt": "2026-12-22T22:28:05.595Z"
+    },
+    {
+      "id": "ds-f07a5b49",
+      "projectId": "proj-econ-ar",
+      "name": "mcp-train",
+      "format": "JSONL",
+      "templateType": "Instruction/Response",
+      "version": "v1.0",
+      "sizeBytes": 126,
+      "rowCount": 1,
+      "estimatedTokens": 32,
+      "trainSplit": 90,
+      "valSplit": 10,
+      "testSplit": 0,
+      "status": "Validated",
+      "tags": [
+        "mcp-bridge",
+        "alpaca",
+        "csv"
+      ],
+      "classDistribution": [
+        {
+          "label": "alpaca",
+          "count": 1,
+          "color": "#10b981"
+        }
+      ],
+      "validationIssues": {
+        "duplicates": 0,
+        "missingFields": 0,
+        "invalidLines": 0,
+        "notes": [
+          "Converted from CSV to ALPACA via Colab/Kaggle MCP Bridge."
+        ]
+      },
+      "sampleRows": [
+        {
+          "instruction": "Summarize QLoRA",
+          "input": "4-bit NF4",
+          "output": "QLoRA freezes base weights in 4-bit and trains LoRA adapters."
+        }
+      ],
+      "rawContent": "{\"instruction\":\"Summarize QLoRA\",\"input\":\"4-bit NF4\",\"output\":\"QLoRA freezes base weights in 4-bit and trains LoRA adapters.\"}",
+      "source": "Uploaded",
+      "versionHistory": [
+        {
+          "version": "v1.0",
+          "note": "Converted from CSV to ALPACA",
+          "author": "MCP Bridge",
+          "timestamp": "2026-12-22T22:28:05.586Z"
+        }
+      ],
+      "createdAt": "2026-12-22T22:28:05.586Z",
+      "updatedAt": "2026-12-22T22:28:05.586Z"
+    },
+    {
+      "id": "ds-9b57a4af",
+      "projectId": "proj-econ-ar",
+      "name": "mcp-train",
+      "format": "JSONL",
+      "templateType": "Instruction/Response",
+      "version": "v1.0",
+      "sizeBytes": 126,
+      "rowCount": 1,
+      "estimatedTokens": 32,
+      "trainSplit": 90,
+      "valSplit": 10,
+      "testSplit": 0,
+      "status": "Validated",
+      "tags": [
+        "mcp-bridge",
+        "alpaca",
+        "csv"
+      ],
+      "classDistribution": [
+        {
+          "label": "alpaca",
+          "count": 1,
+          "color": "#10b981"
+        }
+      ],
+      "validationIssues": {
+        "duplicates": 0,
+        "missingFields": 0,
+        "invalidLines": 0,
+        "notes": [
+          "Converted from CSV to ALPACA via Colab/Kaggle MCP Bridge."
+        ]
+      },
+      "sampleRows": [
+        {
+          "instruction": "Summarize QLoRA",
+          "input": "4-bit NF4",
+          "output": "QLoRA freezes base weights in 4-bit and trains LoRA adapters."
+        }
+      ],
+      "rawContent": "{\"instruction\":\"Summarize QLoRA\",\"input\":\"4-bit NF4\",\"output\":\"QLoRA freezes base weights in 4-bit and trains LoRA adapters.\"}",
+      "source": "Uploaded",
+      "versionHistory": [
+        {
+          "version": "v1.0",
+          "note": "Converted from CSV to ALPACA",
+          "author": "MCP Bridge",
+          "timestamp": "2026-12-22T22:27:43.318Z"
+        }
+      ],
+      "createdAt": "2026-12-22T22:27:43.318Z",
+      "updatedAt": "2026-12-22T22:27:43.318Z"
+    },
+    {
+      "id": "ds-45e3e5e2",
+      "projectId": "proj-econ-ar",
+      "name": "mcp-train",
+      "format": "JSONL",
+      "templateType": "Instruction/Response",
+      "version": "v1.0",
+      "sizeBytes": 126,
+      "rowCount": 1,
+      "estimatedTokens": 32,
+      "trainSplit": 90,
+      "valSplit": 10,
+      "testSplit": 0,
+      "status": "Validated",
+      "tags": [
+        "mcp-bridge",
+        "alpaca",
+        "csv"
+      ],
+      "classDistribution": [
+        {
+          "label": "alpaca",
+          "count": 1,
+          "color": "#10b981"
+        }
+      ],
+      "validationIssues": {
+        "duplicates": 0,
+        "missingFields": 0,
+        "invalidLines": 0,
+        "notes": [
+          "Converted from CSV to ALPACA via Colab/Kaggle MCP Bridge."
+        ]
+      },
+      "sampleRows": [
+        {
+          "instruction": "Summarize QLoRA",
+          "input": "4-bit NF4",
+          "output": "QLoRA freezes base weights in 4-bit and trains LoRA adapters."
+        }
+      ],
+      "rawContent": "{\"instruction\":\"Summarize QLoRA\",\"input\":\"4-bit NF4\",\"output\":\"QLoRA freezes base weights in 4-bit and trains LoRA adapters.\"}",
+      "source": "Uploaded",
+      "versionHistory": [
+        {
+          "version": "v1.0",
+          "note": "Converted from CSV to ALPACA",
+          "author": "MCP Bridge",
+          "timestamp": "2026-12-22T22:27:43.313Z"
+        }
+      ],
+      "createdAt": "2026-12-22T22:27:43.313Z",
+      "updatedAt": "2026-12-22T22:27:43.313Z"
+    },
+    {
       "id": "ds-6e751331",
       "projectId": "proj-econ-ar",
       "name": "mcp-train",
@@ -457,6 +673,262 @@
     }
   ],
   "jobs": [
+    {
+      "id": "job-9bb9cae3",
+      "projectId": "proj-econ-ar",
+      "name": "Qwen3-8B-unsloth-bnb-4bit-qlora-kaggle",
+      "description": "QLoRA training bundle prepared via kaggle MCP Bridge.",
+      "method": "QLoRA",
+      "provider": "kaggle",
+      "status": "Notebook Exported",
+      "provenance": "User Notebook Export",
+      "config": {
+        "baseModelId": "unsloth/Qwen3-8B-unsloth-bnb-4bit",
+        "baseModelName": "Qwen3-8B-unsloth-bnb-4bit",
+        "datasetId": "ds-7173ec78",
+        "datasetName": "mcp-train",
+        "method": "QLoRA",
+        "provider": "kaggle",
+        "learningRate": 0.0002,
+        "batchSize": 2,
+        "gradAccumulation": 4,
+        "gradientAccumulation": 4,
+        "epochs": 1,
+        "maxSteps": 60,
+        "maxSeqLength": 2048,
+        "optimizer": "adamw_8bit",
+        "scheduler": "cosine",
+        "loraRank": 16,
+        "loraAlpha": 32,
+        "loraDropout": 0,
+        "weightDecay": 0.01,
+        "warmupSteps": 5,
+        "seed": 3407,
+        "precision": "4bit-nf4",
+        "checkpointSteps": 25,
+        "evalSteps": 25,
+        "gradientCheckpointing": "unsloth",
+        "chatTemplate": "chatml",
+        "exportFormat": "lora_adapter",
+        "pushToHub": false,
+        "hubRepoId": ""
+      },
+      "progressPct": 0,
+      "currentStep": 0,
+      "totalSteps": 60,
+      "durationSec": 0,
+      "metrics": [],
+      "logs": [
+        "[2026-12-22T22:28:05.598Z] Prepared kaggle MCP training bundle (mcp-train).",
+        "[2026-12-22T22:28:05.598Z] Sync-Back endpoint ready at http://localhost:3000/api/bridge/sync-back (Job job-9bb9cae3)."
+      ],
+      "color": "#06b6d4",
+      "notebookId": "nb-3d323fc9",
+      "visibleInExperiments": true,
+      "createdAt": "2026-12-22T22:28:05.598Z",
+      "updatedAt": "2026-12-22T22:28:05.598Z"
+    },
+    {
+      "id": "job-c582b9f1",
+      "projectId": "proj-econ-ar",
+      "name": "Qwen3-8B-unsloth-bnb-4bit-qlora-colab",
+      "description": "QLoRA training bundle prepared via google-colab MCP Bridge.",
+      "method": "QLoRA",
+      "provider": "google-colab",
+      "status": "Completed",
+      "provenance": "Imported Real Metrics",
+      "config": {
+        "baseModelId": "unsloth/Qwen3-8B-unsloth-bnb-4bit",
+        "baseModelName": "Qwen3-8B-unsloth-bnb-4bit",
+        "datasetId": "ds-f07a5b49",
+        "datasetName": "mcp-train",
+        "method": "QLoRA",
+        "provider": "google-colab",
+        "learningRate": 0.0002,
+        "batchSize": 2,
+        "gradAccumulation": 4,
+        "gradientAccumulation": 4,
+        "epochs": 1,
+        "maxSteps": 60,
+        "maxSeqLength": 2048,
+        "optimizer": "adamw_8bit",
+        "scheduler": "cosine",
+        "loraRank": 16,
+        "loraAlpha": 32,
+        "loraDropout": 0,
+        "weightDecay": 0.01,
+        "warmupSteps": 5,
+        "seed": 3407,
+        "precision": "4bit-nf4",
+        "checkpointSteps": 25,
+        "evalSteps": 25,
+        "gradientCheckpointing": "unsloth",
+        "chatTemplate": "chatml",
+        "exportFormat": "lora_adapter",
+        "pushToHub": false,
+        "hubRepoId": ""
+      },
+      "progressPct": 100,
+      "currentStep": 20,
+      "totalSteps": 60,
+      "durationSec": 0,
+      "metrics": [
+        {
+          "step": 10,
+          "epoch": 0.5,
+          "trainLoss": 0.85
+        },
+        {
+          "step": 20,
+          "epoch": 1,
+          "trainLoss": 0.41,
+          "valLoss": 0.44
+        }
+      ],
+      "logs": [
+        "[2026-12-22T22:28:05.590Z] Prepared google-colab MCP training bundle (mcp-train).",
+        "[2026-12-22T22:28:05.590Z] Sync-Back endpoint ready at http://localhost:3000/api/bridge/sync-back (Job job-c582b9f1).",
+        "step=10 loss=0.8500",
+        "step=20 loss=0.4100 val_loss=0.4400",
+        "[2026-12-22T22:28:05.603Z] Returned 2 real training metric points from google-colab.",
+        "[2026-12-22T22:28:05.603Z] Synced trained artifact \"Qwen3-8B-unsloth-bnb-4bit-qlora-colab\" from Tesla T4 16GB."
+      ],
+      "color": "#f43f5e",
+      "notebookId": "nb-35f5fd55",
+      "visibleInExperiments": true,
+      "createdAt": "2026-12-22T22:28:05.590Z",
+      "updatedAt": "2026-12-22T22:28:05.603Z",
+      "latestTrainLoss": 0.41,
+      "latestValLoss": 0.44
+    },
+    {
+      "id": "job-52820222",
+      "projectId": "proj-econ-ar",
+      "name": "Qwen3-8B-unsloth-bnb-4bit-qlora-kaggle",
+      "description": "QLoRA training bundle prepared via kaggle MCP Bridge.",
+      "method": "QLoRA",
+      "provider": "kaggle",
+      "status": "Notebook Exported",
+      "provenance": "User Notebook Export",
+      "config": {
+        "baseModelId": "unsloth/Qwen3-8B-unsloth-bnb-4bit",
+        "baseModelName": "Qwen3-8B-unsloth-bnb-4bit",
+        "datasetId": "ds-9b57a4af",
+        "datasetName": "mcp-train",
+        "method": "QLoRA",
+        "provider": "kaggle",
+        "learningRate": 0.0002,
+        "batchSize": 2,
+        "gradAccumulation": 4,
+        "gradientAccumulation": 4,
+        "epochs": 1,
+        "maxSteps": 60,
+        "maxSeqLength": 2048,
+        "optimizer": "adamw_8bit",
+        "scheduler": "cosine",
+        "loraRank": 16,
+        "loraAlpha": 32,
+        "loraDropout": 0,
+        "weightDecay": 0.01,
+        "warmupSteps": 5,
+        "seed": 3407,
+        "precision": "4bit-nf4",
+        "checkpointSteps": 25,
+        "evalSteps": 25,
+        "gradientCheckpointing": "unsloth",
+        "chatTemplate": "chatml",
+        "exportFormat": "lora_adapter",
+        "pushToHub": false,
+        "hubRepoId": ""
+      },
+      "progressPct": 0,
+      "currentStep": 0,
+      "totalSteps": 60,
+      "durationSec": 0,
+      "metrics": [],
+      "logs": [
+        "[2026-12-22T22:27:43.321Z] Prepared kaggle MCP training bundle (mcp-train).",
+        "[2026-12-22T22:27:43.321Z] Sync-Back endpoint ready at http://localhost:3000/api/bridge/sync-back (Job job-52820222)."
+      ],
+      "color": "#f59e0b",
+      "notebookId": "nb-5d7d174f",
+      "visibleInExperiments": true,
+      "createdAt": "2026-12-22T22:27:43.321Z",
+      "updatedAt": "2026-12-22T22:27:43.321Z"
+    },
+    {
+      "id": "job-68f6644c",
+      "projectId": "proj-econ-ar",
+      "name": "Qwen3-8B-unsloth-bnb-4bit-qlora-colab",
+      "description": "QLoRA training bundle prepared via google-colab MCP Bridge.",
+      "method": "QLoRA",
+      "provider": "google-colab",
+      "status": "Completed",
+      "provenance": "Imported Real Metrics",
+      "config": {
+        "baseModelId": "unsloth/Qwen3-8B-unsloth-bnb-4bit",
+        "baseModelName": "Qwen3-8B-unsloth-bnb-4bit",
+        "datasetId": "ds-45e3e5e2",
+        "datasetName": "mcp-train",
+        "method": "QLoRA",
+        "provider": "google-colab",
+        "learningRate": 0.0002,
+        "batchSize": 2,
+        "gradAccumulation": 4,
+        "gradientAccumulation": 4,
+        "epochs": 1,
+        "maxSteps": 60,
+        "maxSeqLength": 2048,
+        "optimizer": "adamw_8bit",
+        "scheduler": "cosine",
+        "loraRank": 16,
+        "loraAlpha": 32,
+        "loraDropout": 0,
+        "weightDecay": 0.01,
+        "warmupSteps": 5,
+        "seed": 3407,
+        "precision": "4bit-nf4",
+        "checkpointSteps": 25,
+        "evalSteps": 25,
+        "gradientCheckpointing": "unsloth",
+        "chatTemplate": "chatml",
+        "exportFormat": "lora_adapter",
+        "pushToHub": false,
+        "hubRepoId": ""
+      },
+      "progressPct": 100,
+      "currentStep": 20,
+      "totalSteps": 60,
+      "durationSec": 0,
+      "metrics": [
+        {
+          "step": 10,
+          "epoch": 0.5,
+          "trainLoss": 0.85
+        },
+        {
+          "step": 20,
+          "epoch": 1,
+          "trainLoss": 0.41,
+          "valLoss": 0.44
+        }
+      ],
+      "logs": [
+        "[2026-12-22T22:27:43.316Z] Prepared google-colab MCP training bundle (mcp-train).",
+        "[2026-12-22T22:27:43.316Z] Sync-Back endpoint ready at http://localhost:3000/api/bridge/sync-back (Job job-68f6644c).",
+        "step=10 loss=0.8500",
+        "step=20 loss=0.4100 val_loss=0.4400",
+        "[2026-12-22T22:27:43.324Z] Returned 2 real training metric points from google-colab.",
+        "[2026-12-22T22:27:43.324Z] Synced trained artifact \"Qwen3-8B-unsloth-bnb-4bit-qlora-colab\" from Tesla T4 16GB."
+      ],
+      "color": "#3b82f6",
+      "notebookId": "nb-be1915a5",
+      "visibleInExperiments": true,
+      "createdAt": "2026-12-22T22:27:43.316Z",
+      "updatedAt": "2026-12-22T22:27:43.324Z",
+      "latestTrainLoss": 0.41,
+      "latestValLoss": 0.44
+    },
     {
       "id": "job-71bec2a8",
       "projectId": "proj-econ-ar",
@@ -1259,6 +1731,190 @@
   ],
   "notebooks": [
     {
+      "id": "nb-3d323fc9",
+      "projectId": "proj-econ-ar",
+      "jobId": "job-9bb9cae3",
+      "title": "Qwen3-8B-unsloth-bnb-4bit (kaggle)",
+      "target": "kaggle",
+      "method": "QLoRA",
+      "modelId": "unsloth/Qwen3-8B-unsloth-bnb-4bit",
+      "datasetName": "mcp-train",
+      "config": {
+        "baseModelId": "unsloth/Qwen3-8B-unsloth-bnb-4bit",
+        "baseModelName": "Qwen3-8B-unsloth-bnb-4bit",
+        "datasetId": "ds-7173ec78",
+        "datasetName": "mcp-train",
+        "method": "QLoRA",
+        "provider": "kaggle",
+        "learningRate": 0.0002,
+        "batchSize": 2,
+        "gradAccumulation": 4,
+        "gradientAccumulation": 4,
+        "epochs": 1,
+        "maxSteps": 60,
+        "maxSeqLength": 2048,
+        "optimizer": "adamw_8bit",
+        "scheduler": "cosine",
+        "loraRank": 16,
+        "loraAlpha": 32,
+        "loraDropout": 0,
+        "weightDecay": 0.01,
+        "warmupSteps": 5,
+        "seed": 3407,
+        "precision": "4bit-nf4",
+        "checkpointSteps": 25,
+        "evalSteps": 25,
+        "gradientCheckpointing": "unsloth",
+        "chatTemplate": "chatml",
+        "exportFormat": "lora_adapter",
+        "pushToHub": false,
+        "hubRepoId": ""
+      },
+      "ipynbJson": "{\n  \"nbformat\": 4,\n  \"nbformat_minor\": 5,\n  \"metadata\": {\n    \"accelerator\": \"GPU\",\n    \"colab\": {\n      \"name\": \"unsloth_qlora.ipynb\",\n      \"provenance\": [],\n      \"gpuType\": \"T4\"\n    },\n    \"kernelspec\": {\n      \"display_name\": \"Python 3\",\n      \"language\": \"python\",\n      \"name\": \"python3\"\n    },\n    \"language_info\": {\n      \"name\": \"python\",\n      \"version\": \"3.10.12\"\n    }\n  },\n  \"cells\": [\n    {\n      \"cell_type\": \"code\",\n      \"metadata\": {},\n      \"execution_count\": null,\n      \"outputs\": [],\n      \"source\": [\n        \"# Kaggle Workspace Setup — save outputs into /kaggle/working/outputs\\n\",\n        \"import os\\n\",\n        \"os.makedirs(\\\"/kaggle/working/outputs\\\", exist_ok=True)\\n\",\n        \"print(\\\"Kaggle GPU ready. Outputs will sync back to Unsloth Cloud Studio.\\\")\\n\"\n      ]\n    },\n    {\n      \"cell_type\": \"markdown\",\n      \"metadata\": {},\n      \"source\": [\n        \"# Unsloth Cloud Studio — QLoRA Training Notebook (Kaggle)\\n\",\n        \"\\n\",\n        \"- **Base Model**: `unsloth/Qwen3-8B-unsloth-bnb-4bit`\\n\",\n        \"- **Dataset**: `mcp-train`\\n\",\n        \"- **Method**: `QLoRA` | **LoRA r/alpha**: `16/32` | **LR**: `0.0002`\\n\",\n        \"- **Export Format**: `lora_adapter`\\n\",\n        \"\\n\",\n        \"> **Free GPU Note**: Select a GPU runtime (Settings → Accelerator → GPU T4 x2 / P100). GPU availability is subject to provider quotas.\"\n      ]\n    },\n    {\n      \"cell_type\": \"code\",\n      \"execution_count\": null,\n      \"metadata\": {},\n      \"outputs\": [],\n      \"source\": [\n        \"!pip install -q --no-deps bitsandbytes accelerate peft trl triton cut_cross_entropy unsloth_zoo\\n\",\n        \"!pip install -q sentencepiece protobuf datasets huggingface_hub\\n\",\n        \"!pip install -q --no-deps unsloth\"\n      ]\n    },\n    {\n      \"cell_type\": \"code\",\n      \"execution_count\": null,\n      \"metadata\": {},\n      \"outputs\": [],\n      \"source\": [\n        \"# Unsloth Cloud Studio — Executable Training Script (kaggle)\\n\",\n        \"# Base Model: unsloth/Qwen3-8B-unsloth-bnb-4bit\\n\",\n        \"# Method: QLoRA | Precision: 4bit-nf4\\n\",\n        \"# Dataset: mcp-train\\n\",\n        \"\\n\",\n        \"import json\\n\",\n        \"import torch\\n\",\n        \"from pathlib import Path\\n\",\n        \"from datasets import load_dataset\\n\",\n        \"from unsloth import FastLanguageModel, is_bfloat16_supported\\n\",\n        \"from trl import SFTTrainer\\n\",\n        \"from transformers import TrainingArguments\\n\",\n        \"\\n\",\n        \"# 1. Inspect GPU Runtime\\n\",\n        \"assert torch.cuda.is_available(), \\\"CUDA GPU is required for Unsloth training. Enable GPU runtime in Colab/Kaggle.\\\"\\n\",\n        \"gpu_stats = torch.cuda.get_device_properties(0)\\n\",\n        \"print(f\\\"GPU: {gpu_stats.name} | Total VRAM: {round(gpu_stats.total_memory / 1024**3, 2)} GB\\\")\"\n      ]\n    },\n    {\n      \"cell_type\": \"code\",\n      \"execution_count\": null,\n      \"metadata\": {},\n      \"outputs\": [],\n      \"source\": [\n        \"# 2. Load Base Model via Official Unsloth FastLanguageModel\\n\",\n        \"model, tokenizer = FastLanguageModel.from_pretrained(\\n\",\n        \"    model_name=\\\"unsloth/Qwen3-8B-unsloth-bnb-4bit\\\",\\n\",\n        \"    max_seq_length=2048,\\n\",\n        \"    dtype=None,  # Auto-detect fp16/bf16\\n\",\n        \"    load_in_4bit=True,\\n\",\n        \"    full_finetuning=False,\\n\",\n        \")\\n\",\n        \"\\n\",\n        \"# 3. Apply Adapter Configuration (QLoRA)\\n\",\n        \"model = FastLanguageModel.get_peft_model(\\n\",\n        \"    model,\\n\",\n        \"    r=16,\\n\",\n        \"    target_modules=[\\\"q_proj\\\", \\\"k_proj\\\", \\\"v_proj\\\", \\\"o_proj\\\", \\\"gate_proj\\\", \\\"up_proj\\\", \\\"down_proj\\\"],\\n\",\n        \"    lora_alpha=32,\\n\",\n        \"    lora_dropout=0,\\n\",\n        \"    bias=\\\"none\\\",\\n\",\n        \"    use_gradient_checkpointing=\\\"unsloth\\\",\\n\",\n        \"    random_state=3407,\\n\",\n        \"    use_rslora=False,\\n\",\n        \"    loftq_config=None,\\n\",\n        \")\\n\",\n        \"\\n\",\n        \"# 4. Write Embedded Dataset Snapshot (replace with your full JSONL path if larger)\\n\",\n        \"dataset_path = Path(\\\"train_data.jsonl\\\")\\n\",\n        \"if not dataset_path.exists():\\n\",\n        \"    sample_jsonl = '''{\\\"instruction\\\":\\\"Summarize QLoRA\\\",\\\"input\\\":\\\"4-bit NF4\\\",\\\"output\\\":\\\"QLoRA freezes base weights in 4-bit and trains LoRA adapters.\\\"}'''\\n\",\n        \"    dataset_path.write_text(sample_jsonl, encoding=\\\"utf-8\\\")\\n\",\n        \"\\n\",\n        \"dataset = load_dataset(\\\"json\\\", data_files=str(dataset_path), split=\\\"train\\\")\\n\",\n        \"\\n\",\n        \"# 5. Format Prompts Using Selected Chat Template (chatml)\\n\",\n        \"ALPACA_PROMPT = \\\"\\\"\\\"Below is an instruction that describes a task, paired with an input that provides further context. Write a response that appropriately completes the request.\\n\",\n        \"\\n\",\n        \"### Instruction:\\n\",\n        \"{}\\n\",\n        \"\\n\",\n        \"### Input:\\n\",\n        \"{}\\n\",\n        \"\\n\",\n        \"### Response:\\n\",\n        \"{}\\\"\\\"\\\"\\n\",\n        \"\\n\",\n        \"EOS_TOKEN = tokenizer.eos_token\\n\",\n        \"\\n\",\n        \"def format_examples(examples):\\n\",\n        \"    if \\\"prompt\\\" in examples and \\\"chosen\\\" in examples and \\\"rejected\\\" in examples:\\n\",\n        \"        return examples\\n\",\n        \"    if \\\"messages\\\" in examples:\\n\",\n        \"        texts = [\\n\",\n        \"            tokenizer.apply_chat_template(m, tokenize=False, add_generation_prompt=False)\\n\",\n        \"            for m in examples[\\\"messages\\\"]\\n\",\n        \"        ]\\n\",\n        \"        return {\\\"text\\\": texts}\\n\",\n        \"    instructions = examples.get(\\\"instruction\\\", examples.get(\\\"question\\\", [\\\"\\\"] * len(next(iter(examples.values())))))\\n\",\n        \"    inputs = examples.get(\\\"input\\\", examples.get(\\\"context\\\", [\\\"\\\"] * len(instructions)))\\n\",\n        \"    outputs = examples.get(\\\"output\\\", examples.get(\\\"answer\\\", examples.get(\\\"response\\\", [\\\"\\\"] * len(instructions))))\\n\",\n        \"    texts = [ALPACA_PROMPT.format(i, inp, out) + EOS_TOKEN for i, inp, out in zip(instructions, inputs, outputs)]\\n\",\n        \"    return {\\\"text\\\": texts}\\n\",\n        \"\\n\",\n        \"dataset = dataset.map(format_examples, batched=True)\"\n      ]\n    },\n    {\n      \"cell_type\": \"code\",\n      \"execution_count\": null,\n      \"metadata\": {},\n      \"outputs\": [],\n      \"source\": [\n        \"# 6. Configure and Execute Training\\n\",\n        \"training_args = TrainingArguments(\\n\",\n        \"    output_dir=\\\"outputs\\\",\\n\",\n        \"    per_device_train_batch_size=2,\\n\",\n        \"    gradient_accumulation_steps=4,\\n\",\n        \"    warmup_steps=5,\\n\",\n        \"    num_train_epochs=1,\\n\",\n        \"    max_steps=60,\\n\",\n        \"    learning_rate=0.0002,\\n\",\n        \"    fp16=not is_bfloat16_supported(),\\n\",\n        \"    bf16=is_bfloat16_supported(),\\n\",\n        \"    logging_steps=1,\\n\",\n        \"    optim=\\\"adamw_8bit\\\",\\n\",\n        \"    weight_decay=0.01,\\n\",\n        \"    lr_scheduler_type=\\\"cosine\\\",\\n\",\n        \"    seed=3407,\\n\",\n        \"    save_steps=25,\\n\",\n        \"    report_to=\\\"none\\\",\\n\",\n        \")\\n\",\n        \"\\n\",\n        \"trainer = SFTTrainer(\\n\",\n        \"    model=model,\\n\",\n        \"    tokenizer=tokenizer,\\n\",\n        \"    train_dataset=dataset,\\n\",\n        \"    dataset_text_field=\\\"text\\\",\\n\",\n        \"    max_seq_length=2048,\\n\",\n        \"    dataset_num_proc=2,\\n\",\n        \"    packing=False,\\n\",\n        \"    args=training_args,\\n\",\n        \")\\n\",\n        \"\\n\",\n        \"trainer_stats = trainer.train()\\n\",\n        \"print(\\\"Training complete:\\\", trainer_stats.metrics)\\n\",\n        \"\\n\",\n        \"# 7. Save Real Metrics for Import Back into Unsloth Cloud Studio\\n\",\n        \"Path(\\\"outputs\\\").mkdir(parents=True, exist_ok=True)\\n\",\n        \"Path(\\\"outputs/trainer_state.json\\\").write_text(\\n\",\n        \"    json.dumps({\\n\",\n        \"        \\\"log_history\\\": trainer.state.log_history,\\n\",\n        \"        \\\"global_step\\\": trainer.state.global_step,\\n\",\n        \"        \\\"max_steps\\\": trainer.state.max_steps,\\n\",\n        \"        \\\"train_runtime\\\": trainer_stats.metrics.get(\\\"train_runtime\\\"),\\n\",\n        \"        \\\"train_loss\\\": trainer_stats.metrics.get(\\\"train_loss\\\"),\\n\",\n        \"        \\\"base_model\\\": \\\"unsloth/Qwen3-8B-unsloth-bnb-4bit\\\",\\n\",\n        \"        \\\"method\\\": \\\"QLoRA\\\",\\n\",\n        \"    }, indent=2),\\n\",\n        \"    encoding=\\\"utf-8\\\"\\n\",\n        \")\\n\",\n        \"print(\\\"Saved outputs/trainer_state.json — import this file in Unsloth Cloud Studio > Training Jobs.\\\")\\n\",\n        \"\\n\",\n        \"# 8. Save & Export Model (lora_adapter)\\n\",\n        \"model.save_pretrained(\\\"outputs/lora_adapter\\\")\\n\",\n        \"tokenizer.save_pretrained(\\\"outputs/lora_adapter\\\")\\n\",\n        \"\\n\",\n        \"# 9. Write Verifiable Artifact Manifest for Import Back into Unsloth Cloud Studio\\n\",\n        \"import hashlib\\n\",\n        \"artifact_files = {}\\n\",\n        \"for p in sorted(Path(\\\"outputs\\\").rglob(\\\"*\\\")):\\n\",\n        \"    if p.is_file() and p.name not in (\\\"artifact_manifest.json\\\",):\\n\",\n        \"        h = hashlib.sha256(p.read_bytes()).hexdigest()\\n\",\n        \"        artifact_files[str(p.relative_to(\\\"outputs\\\"))] = {\\\"size_bytes\\\": p.stat().st_size, \\\"sha256\\\": h}\\n\",\n        \"manifest = {\\n\",\n        \"    \\\"schema_version\\\": \\\"1.0\\\",\\n\",\n        \"    \\\"base_model_id\\\": \\\"unsloth/Qwen3-8B-unsloth-bnb-4bit\\\",\\n\",\n        \"    \\\"dataset_name\\\": \\\"mcp-train\\\",\\n\",\n        \"    \\\"method\\\": \\\"QLoRA\\\",\\n\",\n        \"    \\\"precision\\\": \\\"4bit-nf4\\\",\\n\",\n        \"    \\\"lora_rank\\\": 16,\\n\",\n        \"    \\\"lora_alpha\\\": 32,\\n\",\n        \"    \\\"export_format\\\": \\\"lora_adapter\\\",\\n\",\n        \"    \\\"global_step\\\": trainer.state.global_step,\\n\",\n        \"    \\\"final_train_loss\\\": trainer_stats.metrics.get(\\\"train_loss\\\"),\\n\",\n        \"    \\\"gpu_name\\\": gpu_stats.name,\\n\",\n        \"    \\\"artifact_files\\\": artifact_files,\\n\",\n        \"}\\n\",\n        \"Path(\\\"outputs/artifact_manifest.json\\\").write_text(json.dumps(manifest, indent=2), encoding=\\\"utf-8\\\")\\n\",\n        \"print(\\\"Saved outputs/artifact_manifest.json — import this file in Unsloth Cloud Studio > My Models.\\\")\\n\",\n        \"# Optional: set pushToHub=True and provide HF_TOKEN to publish to Hugging Face Hub\"\n      ]\n    },\n    {\n      \"cell_type\": \"code\",\n      \"execution_count\": null,\n      \"metadata\": {},\n      \"outputs\": [],\n      \"source\": [\n        \"# Quick Inference Check Using Trained Model\\n\",\n        \"FastLanguageModel.for_inference(model)\\n\",\n        \"inputs = tokenizer([\\\"Summarize the key benefit of QLoRA fine-tuning.\\\"], return_tensors=\\\"pt\\\").to(\\\"cuda\\\")\\n\",\n        \"outputs = model.generate(**inputs, max_new_tokens=128, use_cache=True)\\n\",\n        \"print(tokenizer.batch_decode(outputs, skip_special_tokens=True)[0])\"\n      ]\n    },\n    {\n      \"cell_type\": \"code\",\n      \"execution_count\": null,\n      \"metadata\": {},\n      \"outputs\": [],\n      \"source\": [\n        \"import shutil\\n\",\n        \"shutil.make_archive(\\\"/kaggle/working/unsloth_artifact\\\", \\\"zip\\\", \\\"outputs\\\")\\n\",\n        \"print(\\\"Ready: /kaggle/working/unsloth_artifact.zip, outputs/trainer_state.json, outputs/artifact_manifest.json\\\")\"\n      ]\n    },\n    {\n      \"cell_type\": \"code\",\n      \"metadata\": {},\n      \"execution_count\": null,\n      \"outputs\": [],\n      \"source\": [\n        \"# Return trained metrics & artifact manifest directly back to Unsloth Cloud Studio\\n\",\n        \"import json, os, urllib.request\\n\",\n        \"\\n\",\n        \"STUDIO_SYNC_URL = \\\"http://localhost:3000/api/bridge/sync-back\\\"\\n\",\n        \"BRIDGE_JOB_ID = \\\"job-9bb9cae3\\\"\\n\",\n        \"BRIDGE_TOKEN = \\\"ucs_bridge_51d99fe5f735973c04ddfe00e65d5efb\\\"\\n\",\n        \"\\n\",\n        \"payload = {\\n\",\n        \"    \\\"jobId\\\": BRIDGE_JOB_ID,\\n\",\n        \"    \\\"bridgeToken\\\": BRIDGE_TOKEN,\\n\",\n        \"    \\\"platform\\\": \\\"kaggle\\\",\\n\",\n        \"    \\\"modelName\\\": \\\"Qwen3-8B-unsloth-bnb-4bit-qlora\\\"\\n\",\n        \"}\\n\",\n        \"for fname, key in [(\\\"outputs/trainer_state.json\\\", \\\"trainerStateJson\\\"), (\\\"outputs/artifact_manifest.json\\\", \\\"artifactManifestJson\\\"), (\\\"outputs/lora_adapter/adapter_config.json\\\", \\\"adapterConfigJson\\\")]:\\n\",\n        \"    if os.path.exists(fname):\\n\",\n        \"        with open(fname, \\\"r\\\", encoding=\\\"utf-8\\\") as f:\\n\",\n        \"            payload[key] = f.read()\\n\",\n        \"\\n\",\n        \"if \\\"trainerStateJson\\\" in payload or \\\"artifactManifestJson\\\" in payload:\\n\",\n        \"    try:\\n\",\n        \"        req = urllib.request.Request(\\n\",\n        \"            STUDIO_SYNC_URL,\\n\",\n        \"            data=json.dumps(payload).encode(\\\"utf-8\\\"),\\n\",\n        \"            headers={\\\"Content-Type\\\": \\\"application/json\\\"},\\n\",\n        \"            method=\\\"POST\\\",\\n\",\n        \"        )\\n\",\n        \"        with urllib.request.urlopen(req, timeout=20) as resp:\\n\",\n        \"            print(\\\"Synced back to Unsloth Cloud Studio:\\\", resp.status, resp.read().decode())\\n\",\n        \"    except Exception as exc:\\n\",\n        \"        print(\\\"Direct HTTP sync unavailable from external sandbox; download outputs/*.json and paste into Studio or MCP import_colab_kaggle_results:\\\", exc)\\n\",\n        \"else:\\n\",\n        \"    print(\\\"Run training cells first to generate outputs/trainer_state.json and outputs/artifact_manifest.json.\\\")\\n\"\n      ]\n    }\n  ]\n}",
+      "pythonScript": "# Unsloth Cloud Studio — Executable Training Script (kaggle)\n# Base Model: unsloth/Qwen3-8B-unsloth-bnb-4bit\n# Method: QLoRA | Precision: 4bit-nf4\n# Dataset: mcp-train\n\nimport json\nimport torch\nfrom pathlib import Path\nfrom datasets import load_dataset\nfrom unsloth import FastLanguageModel, is_bfloat16_supported\nfrom trl import SFTTrainer\nfrom transformers import TrainingArguments\n\n# 1. Inspect GPU Runtime\nassert torch.cuda.is_available(), \"CUDA GPU is required for Unsloth training. Enable GPU runtime in Colab/Kaggle.\"\ngpu_stats = torch.cuda.get_device_properties(0)\nprint(f\"GPU: {gpu_stats.name} | Total VRAM: {round(gpu_stats.total_memory / 1024**3, 2)} GB\")\n\n# 2. Load Base Model via Official Unsloth FastLanguageModel\nmodel, tokenizer = FastLanguageModel.from_pretrained(\n    model_name=\"unsloth/Qwen3-8B-unsloth-bnb-4bit\",\n    max_seq_length=2048,\n    dtype=None,  # Auto-detect fp16/bf16\n    load_in_4bit=True,\n    full_finetuning=False,\n)\n\n# 3. Apply Adapter Configuration (QLoRA)\nmodel = FastLanguageModel.get_peft_model(\n    model,\n    r=16,\n    target_modules=[\"q_proj\", \"k_proj\", \"v_proj\", \"o_proj\", \"gate_proj\", \"up_proj\", \"down_proj\"],\n    lora_alpha=32,\n    lora_dropout=0,\n    bias=\"none\",\n    use_gradient_checkpointing=\"unsloth\",\n    random_state=3407,\n    use_rslora=False,\n    loftq_config=None,\n)\n\n# 4. Write Embedded Dataset Snapshot (replace with your full JSONL path if larger)\ndataset_path = Path(\"train_data.jsonl\")\nif not dataset_path.exists():\n    sample_jsonl = '''{\"instruction\":\"Summarize QLoRA\",\"input\":\"4-bit NF4\",\"output\":\"QLoRA freezes base weights in 4-bit and trains LoRA adapters.\"}'''\n    dataset_path.write_text(sample_jsonl, encoding=\"utf-8\")\n\ndataset = load_dataset(\"json\", data_files=str(dataset_path), split=\"train\")\n\n# 5. Format Prompts Using Selected Chat Template (chatml)\nALPACA_PROMPT = \"\"\"Below is an instruction that describes a task, paired with an input that provides further context. Write a response that appropriately completes the request.\n\n### Instruction:\n{}\n\n### Input:\n{}\n\n### Response:\n{}\"\"\"\n\nEOS_TOKEN = tokenizer.eos_token\n\ndef format_examples(examples):\n    if \"prompt\" in examples and \"chosen\" in examples and \"rejected\" in examples:\n        return examples\n    if \"messages\" in examples:\n        texts = [\n            tokenizer.apply_chat_template(m, tokenize=False, add_generation_prompt=False)\n            for m in examples[\"messages\"]\n        ]\n        return {\"text\": texts}\n    instructions = examples.get(\"instruction\", examples.get(\"question\", [\"\"] * len(next(iter(examples.values())))))\n    inputs = examples.get(\"input\", examples.get(\"context\", [\"\"] * len(instructions)))\n    outputs = examples.get(\"output\", examples.get(\"answer\", examples.get(\"response\", [\"\"] * len(instructions))))\n    texts = [ALPACA_PROMPT.format(i, inp, out) + EOS_TOKEN for i, inp, out in zip(instructions, inputs, outputs)]\n    return {\"text\": texts}\n\ndataset = dataset.map(format_examples, batched=True)\n\n# 6. Configure and Execute Training\ntraining_args = TrainingArguments(\n    output_dir=\"outputs\",\n    per_device_train_batch_size=2,\n    gradient_accumulation_steps=4,\n    warmup_steps=5,\n    num_train_epochs=1,\n    max_steps=60,\n    learning_rate=0.0002,\n    fp16=not is_bfloat16_supported(),\n    bf16=is_bfloat16_supported(),\n    logging_steps=1,\n    optim=\"adamw_8bit\",\n    weight_decay=0.01,\n    lr_scheduler_type=\"cosine\",\n    seed=3407,\n    save_steps=25,\n    report_to=\"none\",\n)\n\ntrainer = SFTTrainer(\n    model=model,\n    tokenizer=tokenizer,\n    train_dataset=dataset,\n    dataset_text_field=\"text\",\n    max_seq_length=2048,\n    dataset_num_proc=2,\n    packing=False,\n    args=training_args,\n)\n\ntrainer_stats = trainer.train()\nprint(\"Training complete:\", trainer_stats.metrics)\n\n# 7. Save Real Metrics for Import Back into Unsloth Cloud Studio\nPath(\"outputs\").mkdir(parents=True, exist_ok=True)\nPath(\"outputs/trainer_state.json\").write_text(\n    json.dumps({\n        \"log_history\": trainer.state.log_history,\n        \"global_step\": trainer.state.global_step,\n        \"max_steps\": trainer.state.max_steps,\n        \"train_runtime\": trainer_stats.metrics.get(\"train_runtime\"),\n        \"train_loss\": trainer_stats.metrics.get(\"train_loss\"),\n        \"base_model\": \"unsloth/Qwen3-8B-unsloth-bnb-4bit\",\n        \"method\": \"QLoRA\",\n    }, indent=2),\n    encoding=\"utf-8\"\n)\nprint(\"Saved outputs/trainer_state.json — import this file in Unsloth Cloud Studio > Training Jobs.\")\n\n# 8. Save & Export Model (lora_adapter)\nmodel.save_pretrained(\"outputs/lora_adapter\")\ntokenizer.save_pretrained(\"outputs/lora_adapter\")\n\n# 9. Write Verifiable Artifact Manifest for Import Back into Unsloth Cloud Studio\nimport hashlib\nartifact_files = {}\nfor p in sorted(Path(\"outputs\").rglob(\"*\")):\n    if p.is_file() and p.name not in (\"artifact_manifest.json\",):\n        h = hashlib.sha256(p.read_bytes()).hexdigest()\n        artifact_files[str(p.relative_to(\"outputs\"))] = {\"size_bytes\": p.stat().st_size, \"sha256\": h}\nmanifest = {\n    \"schema_version\": \"1.0\",\n    \"base_model_id\": \"unsloth/Qwen3-8B-unsloth-bnb-4bit\",\n    \"dataset_name\": \"mcp-train\",\n    \"method\": \"QLoRA\",\n    \"precision\": \"4bit-nf4\",\n    \"lora_rank\": 16,\n    \"lora_alpha\": 32,\n    \"export_format\": \"lora_adapter\",\n    \"global_step\": trainer.state.global_step,\n    \"final_train_loss\": trainer_stats.metrics.get(\"train_loss\"),\n    \"gpu_name\": gpu_stats.name,\n    \"artifact_files\": artifact_files,\n}\nPath(\"outputs/artifact_manifest.json\").write_text(json.dumps(manifest, indent=2), encoding=\"utf-8\")\nprint(\"Saved outputs/artifact_manifest.json — import this file in Unsloth Cloud Studio > My Models.\")\n# Optional: set pushToHub=True and provide HF_TOKEN to publish to Hugging Face Hub\n",
+      "configJson": "{\n  \"baseModelId\": \"unsloth/Qwen3-8B-unsloth-bnb-4bit\",\n  \"baseModelName\": \"Qwen3-8B-unsloth-bnb-4bit\",\n  \"datasetId\": \"ds-7173ec78\",\n  \"datasetName\": \"mcp-train\",\n  \"method\": \"QLoRA\",\n  \"provider\": \"kaggle\",\n  \"learningRate\": 0.0002,\n  \"batchSize\": 2,\n  \"gradAccumulation\": 4,\n  \"gradientAccumulation\": 4,\n  \"epochs\": 1,\n  \"maxSteps\": 60,\n  \"maxSeqLength\": 2048,\n  \"optimizer\": \"adamw_8bit\",\n  \"scheduler\": \"cosine\",\n  \"loraRank\": 16,\n  \"loraAlpha\": 32,\n  \"loraDropout\": 0,\n  \"weightDecay\": 0.01,\n  \"warmupSteps\": 5,\n  \"seed\": 3407,\n  \"precision\": \"4bit-nf4\",\n  \"checkpointSteps\": 25,\n  \"evalSteps\": 25,\n  \"gradientCheckpointing\": \"unsloth\",\n  \"chatTemplate\": \"chatml\",\n  \"exportFormat\": \"lora_adapter\",\n  \"pushToHub\": false,\n  \"hubRepoId\": \"\"\n}",
+      "validationStatus": "Valid JSON / Syntax Verified",
+      "createdAt": "2026-12-22T22:28:05.598Z"
+    },
+    {
+      "id": "nb-35f5fd55",
+      "projectId": "proj-econ-ar",
+      "jobId": "job-c582b9f1",
+      "title": "Qwen3-8B-unsloth-bnb-4bit (google-colab)",
+      "target": "google-colab",
+      "method": "QLoRA",
+      "modelId": "unsloth/Qwen3-8B-unsloth-bnb-4bit",
+      "datasetName": "mcp-train",
+      "config": {
+        "baseModelId": "unsloth/Qwen3-8B-unsloth-bnb-4bit",
+        "baseModelName": "Qwen3-8B-unsloth-bnb-4bit",
+        "datasetId": "ds-f07a5b49",
+        "datasetName": "mcp-train",
+        "method": "QLoRA",
+        "provider": "google-colab",
+        "learningRate": 0.0002,
+        "batchSize": 2,
+        "gradAccumulation": 4,
+        "gradientAccumulation": 4,
+        "epochs": 1,
+        "maxSteps": 60,
+        "maxSeqLength": 2048,
+        "optimizer": "adamw_8bit",
+        "scheduler": "cosine",
+        "loraRank": 16,
+        "loraAlpha": 32,
+        "loraDropout": 0,
+        "weightDecay": 0.01,
+        "warmupSteps": 5,
+        "seed": 3407,
+        "precision": "4bit-nf4",
+        "checkpointSteps": 25,
+        "evalSteps": 25,
+        "gradientCheckpointing": "unsloth",
+        "chatTemplate": "chatml",
+        "exportFormat": "lora_adapter",
+        "pushToHub": false,
+        "hubRepoId": ""
+      },
+      "ipynbJson": "{\n  \"nbformat\": 4,\n  \"nbformat_minor\": 5,\n  \"metadata\": {\n    \"accelerator\": \"GPU\",\n    \"colab\": {\n      \"name\": \"unsloth_qlora.ipynb\",\n      \"provenance\": [],\n      \"gpuType\": \"T4\"\n    },\n    \"kernelspec\": {\n      \"display_name\": \"Python 3\",\n      \"language\": \"python\",\n      \"name\": \"python3\"\n    },\n    \"language_info\": {\n      \"name\": \"python\",\n      \"version\": \"3.10.12\"\n    }\n  },\n  \"cells\": [\n    {\n      \"cell_type\": \"code\",\n      \"metadata\": {},\n      \"execution_count\": null,\n      \"outputs\": [],\n      \"source\": [\n        \"# Optional: Mount Google Drive to persist checkpoints across Colab disconnects\\n\",\n        \"from google.colab import drive\\n\",\n        \"import os\\n\",\n        \"if not os.path.exists(\\\"/content/drive/MyDrive\\\"):\\n\",\n        \"    print(\\\"Tip: Run drive.mount('/content/drive') if you want persistent Google Drive backups.\\\")\\n\"\n      ]\n    },\n    {\n      \"cell_type\": \"markdown\",\n      \"metadata\": {},\n      \"source\": [\n        \"# Unsloth Cloud Studio — QLoRA Training Notebook (Google Colab)\\n\",\n        \"\\n\",\n        \"- **Base Model**: `unsloth/Qwen3-8B-unsloth-bnb-4bit`\\n\",\n        \"- **Dataset**: `mcp-train`\\n\",\n        \"- **Method**: `QLoRA` | **LoRA r/alpha**: `16/32` | **LR**: `0.0002`\\n\",\n        \"- **Export Format**: `lora_adapter`\\n\",\n        \"\\n\",\n        \"> **Free GPU Note**: Select a GPU runtime (Runtime → Change runtime type → T4 GPU). GPU availability is subject to provider quotas.\"\n      ]\n    },\n    {\n      \"cell_type\": \"code\",\n      \"execution_count\": null,\n      \"metadata\": {},\n      \"outputs\": [],\n      \"source\": [\n        \"!pip install --no-deps bitsandbytes accelerate xformers==0.0.29.post3 peft trl triton cut_cross_entropy unsloth_zoo\\n\",\n        \"!pip install sentencepiece protobuf datasets huggingface_hub hf_transfer\\n\",\n        \"!pip install --no-deps unsloth\"\n      ]\n    },\n    {\n      \"cell_type\": \"code\",\n      \"execution_count\": null,\n      \"metadata\": {},\n      \"outputs\": [],\n      \"source\": [\n        \"# Unsloth Cloud Studio — Executable Training Script (google-colab)\\n\",\n        \"# Base Model: unsloth/Qwen3-8B-unsloth-bnb-4bit\\n\",\n        \"# Method: QLoRA | Precision: 4bit-nf4\\n\",\n        \"# Dataset: mcp-train\\n\",\n        \"\\n\",\n        \"import json\\n\",\n        \"import torch\\n\",\n        \"from pathlib import Path\\n\",\n        \"from datasets import load_dataset\\n\",\n        \"from unsloth import FastLanguageModel, is_bfloat16_supported\\n\",\n        \"from trl import SFTTrainer\\n\",\n        \"from transformers import TrainingArguments\\n\",\n        \"\\n\",\n        \"# 1. Inspect GPU Runtime\\n\",\n        \"assert torch.cuda.is_available(), \\\"CUDA GPU is required for Unsloth training. Enable GPU runtime in Colab/Kaggle.\\\"\\n\",\n        \"gpu_stats = torch.cuda.get_device_properties(0)\\n\",\n        \"print(f\\\"GPU: {gpu_stats.name} | Total VRAM: {round(gpu_stats.total_memory / 1024**3, 2)} GB\\\")\"\n      ]\n    },\n    {\n      \"cell_type\": \"code\",\n      \"execution_count\": null,\n      \"metadata\": {},\n      \"outputs\": [],\n      \"source\": [\n        \"# 2. Load Base Model via Official Unsloth FastLanguageModel\\n\",\n        \"model, tokenizer = FastLanguageModel.from_pretrained(\\n\",\n        \"    model_name=\\\"unsloth/Qwen3-8B-unsloth-bnb-4bit\\\",\\n\",\n        \"    max_seq_length=2048,\\n\",\n        \"    dtype=None,  # Auto-detect fp16/bf16\\n\",\n        \"    load_in_4bit=True,\\n\",\n        \"    full_finetuning=False,\\n\",\n        \")\\n\",\n        \"\\n\",\n        \"# 3. Apply Adapter Configuration (QLoRA)\\n\",\n        \"model = FastLanguageModel.get_peft_model(\\n\",\n        \"    model,\\n\",\n        \"    r=16,\\n\",\n        \"    target_modules=[\\\"q_proj\\\", \\\"k_proj\\\", \\\"v_proj\\\", \\\"o_proj\\\", \\\"gate_proj\\\", \\\"up_proj\\\", \\\"down_proj\\\"],\\n\",\n        \"    lora_alpha=32,\\n\",\n        \"    lora_dropout=0,\\n\",\n        \"    bias=\\\"none\\\",\\n\",\n        \"    use_gradient_checkpointing=\\\"unsloth\\\",\\n\",\n        \"    random_state=3407,\\n\",\n        \"    use_rslora=False,\\n\",\n        \"    loftq_config=None,\\n\",\n        \")\\n\",\n        \"\\n\",\n        \"# 4. Write Embedded Dataset Snapshot (replace with your full JSONL path if larger)\\n\",\n        \"dataset_path = Path(\\\"train_data.jsonl\\\")\\n\",\n        \"if not dataset_path.exists():\\n\",\n        \"    sample_jsonl = '''{\\\"instruction\\\":\\\"Summarize QLoRA\\\",\\\"input\\\":\\\"4-bit NF4\\\",\\\"output\\\":\\\"QLoRA freezes base weights in 4-bit and trains LoRA adapters.\\\"}'''\\n\",\n        \"    dataset_path.write_text(sample_jsonl, encoding=\\\"utf-8\\\")\\n\",\n        \"\\n\",\n        \"dataset = load_dataset(\\\"json\\\", data_files=str(dataset_path), split=\\\"train\\\")\\n\",\n        \"\\n\",\n        \"# 5. Format Prompts Using Selected Chat Template (chatml)\\n\",\n        \"ALPACA_PROMPT = \\\"\\\"\\\"Below is an instruction that describes a task, paired with an input that provides further context. Write a response that appropriately completes the request.\\n\",\n        \"\\n\",\n        \"### Instruction:\\n\",\n        \"{}\\n\",\n        \"\\n\",\n        \"### Input:\\n\",\n        \"{}\\n\",\n        \"\\n\",\n        \"### Response:\\n\",\n        \"{}\\\"\\\"\\\"\\n\",\n        \"\\n\",\n        \"EOS_TOKEN = tokenizer.eos_token\\n\",\n        \"\\n\",\n        \"def format_examples(examples):\\n\",\n        \"    if \\\"prompt\\\" in examples and \\\"chosen\\\" in examples and \\\"rejected\\\" in examples:\\n\",\n        \"        return examples\\n\",\n        \"    if \\\"messages\\\" in examples:\\n\",\n        \"        texts = [\\n\",\n        \"            tokenizer.apply_chat_template(m, tokenize=False, add_generation_prompt=False)\\n\",\n        \"            for m in examples[\\\"messages\\\"]\\n\",\n        \"        ]\\n\",\n        \"        return {\\\"text\\\": texts}\\n\",\n        \"    instructions = examples.get(\\\"instruction\\\", examples.get(\\\"question\\\", [\\\"\\\"] * len(next(iter(examples.values())))))\\n\",\n        \"    inputs = examples.get(\\\"input\\\", examples.get(\\\"context\\\", [\\\"\\\"] * len(instructions)))\\n\",\n        \"    outputs = examples.get(\\\"output\\\", examples.get(\\\"answer\\\", examples.get(\\\"response\\\", [\\\"\\\"] * len(instructions))))\\n\",\n        \"    texts = [ALPACA_PROMPT.format(i, inp, out) + EOS_TOKEN for i, inp, out in zip(instructions, inputs, outputs)]\\n\",\n        \"    return {\\\"text\\\": texts}\\n\",\n        \"\\n\",\n        \"dataset = dataset.map(format_examples, batched=True)\"\n      ]\n    },\n    {\n      \"cell_type\": \"code\",\n      \"execution_count\": null,\n      \"metadata\": {},\n      \"outputs\": [],\n      \"source\": [\n        \"# 6. Configure and Execute Training\\n\",\n        \"training_args = TrainingArguments(\\n\",\n        \"    output_dir=\\\"outputs\\\",\\n\",\n        \"    per_device_train_batch_size=2,\\n\",\n        \"    gradient_accumulation_steps=4,\\n\",\n        \"    warmup_steps=5,\\n\",\n        \"    num_train_epochs=1,\\n\",\n        \"    max_steps=60,\\n\",\n        \"    learning_rate=0.0002,\\n\",\n        \"    fp16=not is_bfloat16_supported(),\\n\",\n        \"    bf16=is_bfloat16_supported(),\\n\",\n        \"    logging_steps=1,\\n\",\n        \"    optim=\\\"adamw_8bit\\\",\\n\",\n        \"    weight_decay=0.01,\\n\",\n        \"    lr_scheduler_type=\\\"cosine\\\",\\n\",\n        \"    seed=3407,\\n\",\n        \"    save_steps=25,\\n\",\n        \"    report_to=\\\"none\\\",\\n\",\n        \")\\n\",\n        \"\\n\",\n        \"trainer = SFTTrainer(\\n\",\n        \"    model=model,\\n\",\n        \"    tokenizer=tokenizer,\\n\",\n        \"    train_dataset=dataset,\\n\",\n        \"    dataset_text_field=\\\"text\\\",\\n\",\n        \"    max_seq_length=2048,\\n\",\n        \"    dataset_num_proc=2,\\n\",\n        \"    packing=False,\\n\",\n        \"    args=training_args,\\n\",\n        \")\\n\",\n        \"\\n\",\n        \"trainer_stats = trainer.train()\\n\",\n        \"print(\\\"Training complete:\\\", trainer_stats.metrics)\\n\",\n        \"\\n\",\n        \"# 7. Save Real Metrics for Import Back into Unsloth Cloud Studio\\n\",\n        \"Path(\\\"outputs\\\").mkdir(parents=True, exist_ok=True)\\n\",\n        \"Path(\\\"outputs/trainer_state.json\\\").write_text(\\n\",\n        \"    json.dumps({\\n\",\n        \"        \\\"log_history\\\": trainer.state.log_history,\\n\",\n        \"        \\\"global_step\\\": trainer.state.global_step,\\n\",\n        \"        \\\"max_steps\\\": trainer.state.max_steps,\\n\",\n        \"        \\\"train_runtime\\\": trainer_stats.metrics.get(\\\"train_runtime\\\"),\\n\",\n        \"        \\\"train_loss\\\": trainer_stats.metrics.get(\\\"train_loss\\\"),\\n\",\n        \"        \\\"base_model\\\": \\\"unsloth/Qwen3-8B-unsloth-bnb-4bit\\\",\\n\",\n        \"        \\\"method\\\": \\\"QLoRA\\\",\\n\",\n        \"    }, indent=2),\\n\",\n        \"    encoding=\\\"utf-8\\\"\\n\",\n        \")\\n\",\n        \"print(\\\"Saved outputs/trainer_state.json — import this file in Unsloth Cloud Studio > Training Jobs.\\\")\\n\",\n        \"\\n\",\n        \"# 8. Save & Export Model (lora_adapter)\\n\",\n        \"model.save_pretrained(\\\"outputs/lora_adapter\\\")\\n\",\n        \"tokenizer.save_pretrained(\\\"outputs/lora_adapter\\\")\\n\",\n        \"\\n\",\n        \"# 9. Write Verifiable Artifact Manifest for Import Back into Unsloth Cloud Studio\\n\",\n        \"import hashlib\\n\",\n        \"artifact_files = {}\\n\",\n        \"for p in sorted(Path(\\\"outputs\\\").rglob(\\\"*\\\")):\\n\",\n        \"    if p.is_file() and p.name not in (\\\"artifact_manifest.json\\\",):\\n\",\n        \"        h = hashlib.sha256(p.read_bytes()).hexdigest()\\n\",\n        \"        artifact_files[str(p.relative_to(\\\"outputs\\\"))] = {\\\"size_bytes\\\": p.stat().st_size, \\\"sha256\\\": h}\\n\",\n        \"manifest = {\\n\",\n        \"    \\\"schema_version\\\": \\\"1.0\\\",\\n\",\n        \"    \\\"base_model_id\\\": \\\"unsloth/Qwen3-8B-unsloth-bnb-4bit\\\",\\n\",\n        \"    \\\"dataset_name\\\": \\\"mcp-train\\\",\\n\",\n        \"    \\\"method\\\": \\\"QLoRA\\\",\\n\",\n        \"    \\\"precision\\\": \\\"4bit-nf4\\\",\\n\",\n        \"    \\\"lora_rank\\\": 16,\\n\",\n        \"    \\\"lora_alpha\\\": 32,\\n\",\n        \"    \\\"export_format\\\": \\\"lora_adapter\\\",\\n\",\n        \"    \\\"global_step\\\": trainer.state.global_step,\\n\",\n        \"    \\\"final_train_loss\\\": trainer_stats.metrics.get(\\\"train_loss\\\"),\\n\",\n        \"    \\\"gpu_name\\\": gpu_stats.name,\\n\",\n        \"    \\\"artifact_files\\\": artifact_files,\\n\",\n        \"}\\n\",\n        \"Path(\\\"outputs/artifact_manifest.json\\\").write_text(json.dumps(manifest, indent=2), encoding=\\\"utf-8\\\")\\n\",\n        \"print(\\\"Saved outputs/artifact_manifest.json — import this file in Unsloth Cloud Studio > My Models.\\\")\\n\",\n        \"# Optional: set pushToHub=True and provide HF_TOKEN to publish to Hugging Face Hub\"\n      ]\n    },\n    {\n      \"cell_type\": \"code\",\n      \"execution_count\": null,\n      \"metadata\": {},\n      \"outputs\": [],\n      \"source\": [\n        \"# Quick Inference Check Using Trained Model\\n\",\n        \"FastLanguageModel.for_inference(model)\\n\",\n        \"inputs = tokenizer([\\\"Summarize the key benefit of QLoRA fine-tuning.\\\"], return_tensors=\\\"pt\\\").to(\\\"cuda\\\")\\n\",\n        \"outputs = model.generate(**inputs, max_new_tokens=128, use_cache=True)\\n\",\n        \"print(tokenizer.batch_decode(outputs, skip_special_tokens=True)[0])\"\n      ]\n    },\n    {\n      \"cell_type\": \"code\",\n      \"execution_count\": null,\n      \"metadata\": {},\n      \"outputs\": [],\n      \"source\": [\n        \"from google.colab import files\\n\",\n        \"import shutil\\n\",\n        \"\\n\",\n        \"# Download real training metrics and verifiable artifact manifest\\n\",\n        \"files.download(\\\"outputs/trainer_state.json\\\")\\n\",\n        \"files.download(\\\"outputs/artifact_manifest.json\\\")\\n\",\n        \"\\n\",\n        \"# Zip & download exported adapter/model artifact\\n\",\n        \"shutil.make_archive(\\\"unsloth_artifact\\\", \\\"zip\\\", \\\"outputs\\\")\\n\",\n        \"files.download(\\\"unsloth_artifact.zip\\\")\"\n      ]\n    },\n    {\n      \"cell_type\": \"code\",\n      \"metadata\": {},\n      \"execution_count\": null,\n      \"outputs\": [],\n      \"source\": [\n        \"# Return trained metrics & artifact manifest directly back to Unsloth Cloud Studio\\n\",\n        \"import json, os, urllib.request\\n\",\n        \"\\n\",\n        \"STUDIO_SYNC_URL = \\\"http://localhost:3000/api/bridge/sync-back\\\"\\n\",\n        \"BRIDGE_JOB_ID = \\\"job-c582b9f1\\\"\\n\",\n        \"BRIDGE_TOKEN = \\\"ucs_bridge_f46d68e2acff93002d10795d385c7417\\\"\\n\",\n        \"\\n\",\n        \"payload = {\\n\",\n        \"    \\\"jobId\\\": BRIDGE_JOB_ID,\\n\",\n        \"    \\\"bridgeToken\\\": BRIDGE_TOKEN,\\n\",\n        \"    \\\"platform\\\": \\\"google-colab\\\",\\n\",\n        \"    \\\"modelName\\\": \\\"Qwen3-8B-unsloth-bnb-4bit-qlora\\\"\\n\",\n        \"}\\n\",\n        \"for fname, key in [(\\\"outputs/trainer_state.json\\\", \\\"trainerStateJson\\\"), (\\\"outputs/artifact_manifest.json\\\", \\\"artifactManifestJson\\\"), (\\\"outputs/lora_adapter/adapter_config.json\\\", \\\"adapterConfigJson\\\")]:\\n\",\n        \"    if os.path.exists(fname):\\n\",\n        \"        with open(fname, \\\"r\\\", encoding=\\\"utf-8\\\") as f:\\n\",\n        \"            payload[key] = f.read()\\n\",\n        \"\\n\",\n        \"if \\\"trainerStateJson\\\" in payload or \\\"artifactManifestJson\\\" in payload:\\n\",\n        \"    try:\\n\",\n        \"        req = urllib.request.Request(\\n\",\n        \"            STUDIO_SYNC_URL,\\n\",\n        \"            data=json.dumps(payload).encode(\\\"utf-8\\\"),\\n\",\n        \"            headers={\\\"Content-Type\\\": \\\"application/json\\\"},\\n\",\n        \"            method=\\\"POST\\\",\\n\",\n        \"        )\\n\",\n        \"        with urllib.request.urlopen(req, timeout=20) as resp:\\n\",\n        \"            print(\\\"Synced back to Unsloth Cloud Studio:\\\", resp.status, resp.read().decode())\\n\",\n        \"    except Exception as exc:\\n\",\n        \"        print(\\\"Direct HTTP sync unavailable from external sandbox; download outputs/*.json and paste into Studio or MCP import_colab_kaggle_results:\\\", exc)\\n\",\n        \"else:\\n\",\n        \"    print(\\\"Run training cells first to generate outputs/trainer_state.json and outputs/artifact_manifest.json.\\\")\\n\"\n      ]\n    }\n  ]\n}",
+      "pythonScript": "# Unsloth Cloud Studio — Executable Training Script (google-colab)\n# Base Model: unsloth/Qwen3-8B-unsloth-bnb-4bit\n# Method: QLoRA | Precision: 4bit-nf4\n# Dataset: mcp-train\n\nimport json\nimport torch\nfrom pathlib import Path\nfrom datasets import load_dataset\nfrom unsloth import FastLanguageModel, is_bfloat16_supported\nfrom trl import SFTTrainer\nfrom transformers import TrainingArguments\n\n# 1. Inspect GPU Runtime\nassert torch.cuda.is_available(), \"CUDA GPU is required for Unsloth training. Enable GPU runtime in Colab/Kaggle.\"\ngpu_stats = torch.cuda.get_device_properties(0)\nprint(f\"GPU: {gpu_stats.name} | Total VRAM: {round(gpu_stats.total_memory / 1024**3, 2)} GB\")\n\n# 2. Load Base Model via Official Unsloth FastLanguageModel\nmodel, tokenizer = FastLanguageModel.from_pretrained(\n    model_name=\"unsloth/Qwen3-8B-unsloth-bnb-4bit\",\n    max_seq_length=2048,\n    dtype=None,  # Auto-detect fp16/bf16\n    load_in_4bit=True,\n    full_finetuning=False,\n)\n\n# 3. Apply Adapter Configuration (QLoRA)\nmodel = FastLanguageModel.get_peft_model(\n    model,\n    r=16,\n    target_modules=[\"q_proj\", \"k_proj\", \"v_proj\", \"o_proj\", \"gate_proj\", \"up_proj\", \"down_proj\"],\n    lora_alpha=32,\n    lora_dropout=0,\n    bias=\"none\",\n    use_gradient_checkpointing=\"unsloth\",\n    random_state=3407,\n    use_rslora=False,\n    loftq_config=None,\n)\n\n# 4. Write Embedded Dataset Snapshot (replace with your full JSONL path if larger)\ndataset_path = Path(\"train_data.jsonl\")\nif not dataset_path.exists():\n    sample_jsonl = '''{\"instruction\":\"Summarize QLoRA\",\"input\":\"4-bit NF4\",\"output\":\"QLoRA freezes base weights in 4-bit and trains LoRA adapters.\"}'''\n    dataset_path.write_text(sample_jsonl, encoding=\"utf-8\")\n\ndataset = load_dataset(\"json\", data_files=str(dataset_path), split=\"train\")\n\n# 5. Format Prompts Using Selected Chat Template (chatml)\nALPACA_PROMPT = \"\"\"Below is an instruction that describes a task, paired with an input that provides further context. Write a response that appropriately completes the request.\n\n### Instruction:\n{}\n\n### Input:\n{}\n\n### Response:\n{}\"\"\"\n\nEOS_TOKEN = tokenizer.eos_token\n\ndef format_examples(examples):\n    if \"prompt\" in examples and \"chosen\" in examples and \"rejected\" in examples:\n        return examples\n    if \"messages\" in examples:\n        texts = [\n            tokenizer.apply_chat_template(m, tokenize=False, add_generation_prompt=False)\n            for m in examples[\"messages\"]\n        ]\n        return {\"text\": texts}\n    instructions = examples.get(\"instruction\", examples.get(\"question\", [\"\"] * len(next(iter(examples.values())))))\n    inputs = examples.get(\"input\", examples.get(\"context\", [\"\"] * len(instructions)))\n    outputs = examples.get(\"output\", examples.get(\"answer\", examples.get(\"response\", [\"\"] * len(instructions))))\n    texts = [ALPACA_PROMPT.format(i, inp, out) + EOS_TOKEN for i, inp, out in zip(instructions, inputs, outputs)]\n    return {\"text\": texts}\n\ndataset = dataset.map(format_examples, batched=True)\n\n# 6. Configure and Execute Training\ntraining_args = TrainingArguments(\n    output_dir=\"outputs\",\n    per_device_train_batch_size=2,\n    gradient_accumulation_steps=4,\n    warmup_steps=5,\n    num_train_epochs=1,\n    max_steps=60,\n    learning_rate=0.0002,\n    fp16=not is_bfloat16_supported(),\n    bf16=is_bfloat16_supported(),\n    logging_steps=1,\n    optim=\"adamw_8bit\",\n    weight_decay=0.01,\n    lr_scheduler_type=\"cosine\",\n    seed=3407,\n    save_steps=25,\n    report_to=\"none\",\n)\n\ntrainer = SFTTrainer(\n    model=model,\n    tokenizer=tokenizer,\n    train_dataset=dataset,\n    dataset_text_field=\"text\",\n    max_seq_length=2048,\n    dataset_num_proc=2,\n    packing=False,\n    args=training_args,\n)\n\ntrainer_stats = trainer.train()\nprint(\"Training complete:\", trainer_stats.metrics)\n\n# 7. Save Real Metrics for Import Back into Unsloth Cloud Studio\nPath(\"outputs\").mkdir(parents=True, exist_ok=True)\nPath(\"outputs/trainer_state.json\").write_text(\n    json.dumps({\n        \"log_history\": trainer.state.log_history,\n        \"global_step\": trainer.state.global_step,\n        \"max_steps\": trainer.state.max_steps,\n        \"train_runtime\": trainer_stats.metrics.get(\"train_runtime\"),\n        \"train_loss\": trainer_stats.metrics.get(\"train_loss\"),\n        \"base_model\": \"unsloth/Qwen3-8B-unsloth-bnb-4bit\",\n        \"method\": \"QLoRA\",\n    }, indent=2),\n    encoding=\"utf-8\"\n)\nprint(\"Saved outputs/trainer_state.json — import this file in Unsloth Cloud Studio > Training Jobs.\")\n\n# 8. Save & Export Model (lora_adapter)\nmodel.save_pretrained(\"outputs/lora_adapter\")\ntokenizer.save_pretrained(\"outputs/lora_adapter\")\n\n# 9. Write Verifiable Artifact Manifest for Import Back into Unsloth Cloud Studio\nimport hashlib\nartifact_files = {}\nfor p in sorted(Path(\"outputs\").rglob(\"*\")):\n    if p.is_file() and p.name not in (\"artifact_manifest.json\",):\n        h = hashlib.sha256(p.read_bytes()).hexdigest()\n        artifact_files[str(p.relative_to(\"outputs\"))] = {\"size_bytes\": p.stat().st_size, \"sha256\": h}\nmanifest = {\n    \"schema_version\": \"1.0\",\n    \"base_model_id\": \"unsloth/Qwen3-8B-unsloth-bnb-4bit\",\n    \"dataset_name\": \"mcp-train\",\n    \"method\": \"QLoRA\",\n    \"precision\": \"4bit-nf4\",\n    \"lora_rank\": 16,\n    \"lora_alpha\": 32,\n    \"export_format\": \"lora_adapter\",\n    \"global_step\": trainer.state.global_step,\n    \"final_train_loss\": trainer_stats.metrics.get(\"train_loss\"),\n    \"gpu_name\": gpu_stats.name,\n    \"artifact_files\": artifact_files,\n}\nPath(\"outputs/artifact_manifest.json\").write_text(json.dumps(manifest, indent=2), encoding=\"utf-8\")\nprint(\"Saved outputs/artifact_manifest.json — import this file in Unsloth Cloud Studio > My Models.\")\n# Optional: set pushToHub=True and provide HF_TOKEN to publish to Hugging Face Hub\n",
+      "configJson": "{\n  \"baseModelId\": \"unsloth/Qwen3-8B-unsloth-bnb-4bit\",\n  \"baseModelName\": \"Qwen3-8B-unsloth-bnb-4bit\",\n  \"datasetId\": \"ds-f07a5b49\",\n  \"datasetName\": \"mcp-train\",\n  \"method\": \"QLoRA\",\n  \"provider\": \"google-colab\",\n  \"learningRate\": 0.0002,\n  \"batchSize\": 2,\n  \"gradAccumulation\": 4,\n  \"gradientAccumulation\": 4,\n  \"epochs\": 1,\n  \"maxSteps\": 60,\n  \"maxSeqLength\": 2048,\n  \"optimizer\": \"adamw_8bit\",\n  \"scheduler\": \"cosine\",\n  \"loraRank\": 16,\n  \"loraAlpha\": 32,\n  \"loraDropout\": 0,\n  \"weightDecay\": 0.01,\n  \"warmupSteps\": 5,\n  \"seed\": 3407,\n  \"precision\": \"4bit-nf4\",\n  \"checkpointSteps\": 25,\n  \"evalSteps\": 25,\n  \"gradientCheckpointing\": \"unsloth\",\n  \"chatTemplate\": \"chatml\",\n  \"exportFormat\": \"lora_adapter\",\n  \"pushToHub\": false,\n  \"hubRepoId\": \"\"\n}",
+      "validationStatus": "Valid JSON / Syntax Verified",
+      "createdAt": "2026-12-22T22:28:05.590Z"
+    },
+    {
+      "id": "nb-5d7d174f",
+      "projectId": "proj-econ-ar",
+      "jobId": "job-52820222",
+      "title": "Qwen3-8B-unsloth-bnb-4bit (kaggle)",
+      "target": "kaggle",
+      "method": "QLoRA",
+      "modelId": "unsloth/Qwen3-8B-unsloth-bnb-4bit",
+      "datasetName": "mcp-train",
+      "config": {
+        "baseModelId": "unsloth/Qwen3-8B-unsloth-bnb-4bit",
+        "baseModelName": "Qwen3-8B-unsloth-bnb-4bit",
+        "datasetId": "ds-9b57a4af",
+        "datasetName": "mcp-train",
+        "method": "QLoRA",
+        "provider": "kaggle",
+        "learningRate": 0.0002,
+        "batchSize": 2,
+        "gradAccumulation": 4,
+        "gradientAccumulation": 4,
+        "epochs": 1,
+        "maxSteps": 60,
+        "maxSeqLength": 2048,
+        "optimizer": "adamw_8bit",
+        "scheduler": "cosine",
+        "loraRank": 16,
+        "loraAlpha": 32,
+        "loraDropout": 0,
+        "weightDecay": 0.01,
+        "warmupSteps": 5,
+        "seed": 3407,
+        "precision": "4bit-nf4",
+        "checkpointSteps": 25,
+        "evalSteps": 25,
+        "gradientCheckpointing": "unsloth",
+        "chatTemplate": "chatml",
+        "exportFormat": "lora_adapter",
+        "pushToHub": false,
+        "hubRepoId": ""
+      },
+      "ipynbJson": "{\n  \"nbformat\": 4,\n  \"nbformat_minor\": 5,\n  \"metadata\": {\n    \"accelerator\": \"GPU\",\n    \"colab\": {\n      \"name\": \"unsloth_qlora.ipynb\",\n      \"provenance\": [],\n      \"gpuType\": \"T4\"\n    },\n    \"kernelspec\": {\n      \"display_name\": \"Python 3\",\n      \"language\": \"python\",\n      \"name\": \"python3\"\n    },\n    \"language_info\": {\n      \"name\": \"python\",\n      \"version\": \"3.10.12\"\n    }\n  },\n  \"cells\": [\n    {\n      \"cell_type\": \"code\",\n      \"metadata\": {},\n      \"execution_count\": null,\n      \"outputs\": [],\n      \"source\": [\n        \"# Kaggle Workspace Setup — save outputs into /kaggle/working/outputs\\n\",\n        \"import os\\n\",\n        \"os.makedirs(\\\"/kaggle/working/outputs\\\", exist_ok=True)\\n\",\n        \"print(\\\"Kaggle GPU ready. Outputs will sync back to Unsloth Cloud Studio.\\\")\\n\"\n      ]\n    },\n    {\n      \"cell_type\": \"markdown\",\n      \"metadata\": {},\n      \"source\": [\n        \"# Unsloth Cloud Studio — QLoRA Training Notebook (Kaggle)\\n\",\n        \"\\n\",\n        \"- **Base Model**: `unsloth/Qwen3-8B-unsloth-bnb-4bit`\\n\",\n        \"- **Dataset**: `mcp-train`\\n\",\n        \"- **Method**: `QLoRA` | **LoRA r/alpha**: `16/32` | **LR**: `0.0002`\\n\",\n        \"- **Export Format**: `lora_adapter`\\n\",\n        \"\\n\",\n        \"> **Free GPU Note**: Select a GPU runtime (Settings → Accelerator → GPU T4 x2 / P100). GPU availability is subject to provider quotas.\"\n      ]\n    },\n    {\n      \"cell_type\": \"code\",\n      \"execution_count\": null,\n      \"metadata\": {},\n      \"outputs\": [],\n      \"source\": [\n        \"!pip install -q --no-deps bitsandbytes accelerate peft trl triton cut_cross_entropy unsloth_zoo\\n\",\n        \"!pip install -q sentencepiece protobuf datasets huggingface_hub\\n\",\n        \"!pip install -q --no-deps unsloth\"\n      ]\n    },\n    {\n      \"cell_type\": \"code\",\n      \"execution_count\": null,\n      \"metadata\": {},\n      \"outputs\": [],\n      \"source\": [\n        \"# Unsloth Cloud Studio — Executable Training Script (kaggle)\\n\",\n        \"# Base Model: unsloth/Qwen3-8B-unsloth-bnb-4bit\\n\",\n        \"# Method: QLoRA | Precision: 4bit-nf4\\n\",\n        \"# Dataset: mcp-train\\n\",\n        \"\\n\",\n        \"import json\\n\",\n        \"import torch\\n\",\n        \"from pathlib import Path\\n\",\n        \"from datasets import load_dataset\\n\",\n        \"from unsloth import FastLanguageModel, is_bfloat16_supported\\n\",\n        \"from trl import SFTTrainer\\n\",\n        \"from transformers import TrainingArguments\\n\",\n        \"\\n\",\n        \"# 1. Inspect GPU Runtime\\n\",\n        \"assert torch.cuda.is_available(), \\\"CUDA GPU is required for Unsloth training. Enable GPU runtime in Colab/Kaggle.\\\"\\n\",\n        \"gpu_stats = torch.cuda.get_device_properties(0)\\n\",\n        \"print(f\\\"GPU: {gpu_stats.name} | Total VRAM: {round(gpu_stats.total_memory / 1024**3, 2)} GB\\\")\"\n      ]\n    },\n    {\n      \"cell_type\": \"code\",\n      \"execution_count\": null,\n      \"metadata\": {},\n      \"outputs\": [],\n      \"source\": [\n        \"# 2. Load Base Model via Official Unsloth FastLanguageModel\\n\",\n        \"model, tokenizer = FastLanguageModel.from_pretrained(\\n\",\n        \"    model_name=\\\"unsloth/Qwen3-8B-unsloth-bnb-4bit\\\",\\n\",\n        \"    max_seq_length=2048,\\n\",\n        \"    dtype=None,  # Auto-detect fp16/bf16\\n\",\n        \"    load_in_4bit=True,\\n\",\n        \"    full_finetuning=False,\\n\",\n        \")\\n\",\n        \"\\n\",\n        \"# 3. Apply Adapter Configuration (QLoRA)\\n\",\n        \"model = FastLanguageModel.get_peft_model(\\n\",\n        \"    model,\\n\",\n        \"    r=16,\\n\",\n        \"    target_modules=[\\\"q_proj\\\", \\\"k_proj\\\", \\\"v_proj\\\", \\\"o_proj\\\", \\\"gate_proj\\\", \\\"up_proj\\\", \\\"down_proj\\\"],\\n\",\n        \"    lora_alpha=32,\\n\",\n        \"    lora_dropout=0,\\n\",\n        \"    bias=\\\"none\\\",\\n\",\n        \"    use_gradient_checkpointing=\\\"unsloth\\\",\\n\",\n        \"    random_state=3407,\\n\",\n        \"    use_rslora=False,\\n\",\n        \"    loftq_config=None,\\n\",\n        \")\\n\",\n        \"\\n\",\n        \"# 4. Write Embedded Dataset Snapshot (replace with your full JSONL path if larger)\\n\",\n        \"dataset_path = Path(\\\"train_data.jsonl\\\")\\n\",\n        \"if not dataset_path.exists():\\n\",\n        \"    sample_jsonl = '''{\\\"instruction\\\":\\\"Summarize QLoRA\\\",\\\"input\\\":\\\"4-bit NF4\\\",\\\"output\\\":\\\"QLoRA freezes base weights in 4-bit and trains LoRA adapters.\\\"}'''\\n\",\n        \"    dataset_path.write_text(sample_jsonl, encoding=\\\"utf-8\\\")\\n\",\n        \"\\n\",\n        \"dataset = load_dataset(\\\"json\\\", data_files=str(dataset_path), split=\\\"train\\\")\\n\",\n        \"\\n\",\n        \"# 5. Format Prompts Using Selected Chat Template (chatml)\\n\",\n        \"ALPACA_PROMPT = \\\"\\\"\\\"Below is an instruction that describes a task, paired with an input that provides further context. Write a response that appropriately completes the request.\\n\",\n        \"\\n\",\n        \"### Instruction:\\n\",\n        \"{}\\n\",\n        \"\\n\",\n        \"### Input:\\n\",\n        \"{}\\n\",\n        \"\\n\",\n        \"### Response:\\n\",\n        \"{}\\\"\\\"\\\"\\n\",\n        \"\\n\",\n        \"EOS_TOKEN = tokenizer.eos_token\\n\",\n        \"\\n\",\n        \"def format_examples(examples):\\n\",\n        \"    if \\\"prompt\\\" in examples and \\\"chosen\\\" in examples and \\\"rejected\\\" in examples:\\n\",\n        \"        return examples\\n\",\n        \"    if \\\"messages\\\" in examples:\\n\",\n        \"        texts = [\\n\",\n        \"            tokenizer.apply_chat_template(m, tokenize=False, add_generation_prompt=False)\\n\",\n        \"            for m in examples[\\\"messages\\\"]\\n\",\n        \"        ]\\n\",\n        \"        return {\\\"text\\\": texts}\\n\",\n        \"    instructions = examples.get(\\\"instruction\\\", examples.get(\\\"question\\\", [\\\"\\\"] * len(next(iter(examples.values())))))\\n\",\n        \"    inputs = examples.get(\\\"input\\\", examples.get(\\\"context\\\", [\\\"\\\"] * len(instructions)))\\n\",\n        \"    outputs = examples.get(\\\"output\\\", examples.get(\\\"answer\\\", examples.get(\\\"response\\\", [\\\"\\\"] * len(instructions))))\\n\",\n        \"    texts = [ALPACA_PROMPT.format(i, inp, out) + EOS_TOKEN for i, inp, out in zip(instructions, inputs, outputs)]\\n\",\n        \"    return {\\\"text\\\": texts}\\n\",\n        \"\\n\",\n        \"dataset = dataset.map(format_examples, batched=True)\"\n      ]\n    },\n    {\n      \"cell_type\": \"code\",\n      \"execution_count\": null,\n      \"metadata\": {},\n      \"outputs\": [],\n      \"source\": [\n        \"# 6. Configure and Execute Training\\n\",\n        \"training_args = TrainingArguments(\\n\",\n        \"    output_dir=\\\"outputs\\\",\\n\",\n        \"    per_device_train_batch_size=2,\\n\",\n        \"    gradient_accumulation_steps=4,\\n\",\n        \"    warmup_steps=5,\\n\",\n        \"    num_train_epochs=1,\\n\",\n        \"    max_steps=60,\\n\",\n        \"    learning_rate=0.0002,\\n\",\n        \"    fp16=not is_bfloat16_supported(),\\n\",\n        \"    bf16=is_bfloat16_supported(),\\n\",\n        \"    logging_steps=1,\\n\",\n        \"    optim=\\\"adamw_8bit\\\",\\n\",\n        \"    weight_decay=0.01,\\n\",\n        \"    lr_scheduler_type=\\\"cosine\\\",\\n\",\n        \"    seed=3407,\\n\",\n        \"    save_steps=25,\\n\",\n        \"    report_to=\\\"none\\\",\\n\",\n        \")\\n\",\n        \"\\n\",\n        \"trainer = SFTTrainer(\\n\",\n        \"    model=model,\\n\",\n        \"    tokenizer=tokenizer,\\n\",\n        \"    train_dataset=dataset,\\n\",\n        \"    dataset_text_field=\\\"text\\\",\\n\",\n        \"    max_seq_length=2048,\\n\",\n        \"    dataset_num_proc=2,\\n\",\n        \"    packing=False,\\n\",\n        \"    args=training_args,\\n\",\n        \")\\n\",\n        \"\\n\",\n        \"trainer_stats = trainer.train()\\n\",\n        \"print(\\\"Training complete:\\\", trainer_stats.metrics)\\n\",\n        \"\\n\",\n        \"# 7. Save Real Metrics for Import Back into Unsloth Cloud Studio\\n\",\n        \"Path(\\\"outputs\\\").mkdir(parents=True, exist_ok=True)\\n\",\n        \"Path(\\\"outputs/trainer_state.json\\\").write_text(\\n\",\n        \"    json.dumps({\\n\",\n        \"        \\\"log_history\\\": trainer.state.log_history,\\n\",\n        \"        \\\"global_step\\\": trainer.state.global_step,\\n\",\n        \"        \\\"max_steps\\\": trainer.state.max_steps,\\n\",\n        \"        \\\"train_runtime\\\": trainer_stats.metrics.get(\\\"train_runtime\\\"),\\n\",\n        \"        \\\"train_loss\\\": trainer_stats.metrics.get(\\\"train_loss\\\"),\\n\",\n        \"        \\\"base_model\\\": \\\"unsloth/Qwen3-8B-unsloth-bnb-4bit\\\",\\n\",\n        \"        \\\"method\\\": \\\"QLoRA\\\",\\n\",\n        \"    }, indent=2),\\n\",\n        \"    encoding=\\\"utf-8\\\"\\n\",\n        \")\\n\",\n        \"print(\\\"Saved outputs/trainer_state.json — import this file in Unsloth Cloud Studio > Training Jobs.\\\")\\n\",\n        \"\\n\",\n        \"# 8. Save & Export Model (lora_adapter)\\n\",\n        \"model.save_pretrained(\\\"outputs/lora_adapter\\\")\\n\",\n        \"tokenizer.save_pretrained(\\\"outputs/lora_adapter\\\")\\n\",\n        \"\\n\",\n        \"# 9. Write Verifiable Artifact Manifest for Import Back into Unsloth Cloud Studio\\n\",\n        \"import hashlib\\n\",\n        \"artifact_files = {}\\n\",\n        \"for p in sorted(Path(\\\"outputs\\\").rglob(\\\"*\\\")):\\n\",\n        \"    if p.is_file() and p.name not in (\\\"artifact_manifest.json\\\",):\\n\",\n        \"        h = hashlib.sha256(p.read_bytes()).hexdigest()\\n\",\n        \"        artifact_files[str(p.relative_to(\\\"outputs\\\"))] = {\\\"size_bytes\\\": p.stat().st_size, \\\"sha256\\\": h}\\n\",\n        \"manifest = {\\n\",\n        \"    \\\"schema_version\\\": \\\"1.0\\\",\\n\",\n        \"    \\\"base_model_id\\\": \\\"unsloth/Qwen3-8B-unsloth-bnb-4bit\\\",\\n\",\n        \"    \\\"dataset_name\\\": \\\"mcp-train\\\",\\n\",\n        \"    \\\"method\\\": \\\"QLoRA\\\",\\n\",\n        \"    \\\"precision\\\": \\\"4bit-nf4\\\",\\n\",\n        \"    \\\"lora_rank\\\": 16,\\n\",\n        \"    \\\"lora_alpha\\\": 32,\\n\",\n        \"    \\\"export_format\\\": \\\"lora_adapter\\\",\\n\",\n        \"    \\\"global_step\\\": trainer.state.global_step,\\n\",\n        \"    \\\"final_train_loss\\\": trainer_stats.metrics.get(\\\"train_loss\\\"),\\n\",\n        \"    \\\"gpu_name\\\": gpu_stats.name,\\n\",\n        \"    \\\"artifact_files\\\": artifact_files,\\n\",\n        \"}\\n\",\n        \"Path(\\\"outputs/artifact_manifest.json\\\").write_text(json.dumps(manifest, indent=2), encoding=\\\"utf-8\\\")\\n\",\n        \"print(\\\"Saved outputs/artifact_manifest.json — import this file in Unsloth Cloud Studio > My Models.\\\")\\n\",\n        \"# Optional: set pushToHub=True and provide HF_TOKEN to publish to Hugging Face Hub\"\n      ]\n    },\n    {\n      \"cell_type\": \"code\",\n      \"execution_count\": null,\n      \"metadata\": {},\n      \"outputs\": [],\n      \"source\": [\n        \"# Quick Inference Check Using Trained Model\\n\",\n        \"FastLanguageModel.for_inference(model)\\n\",\n        \"inputs = tokenizer([\\\"Summarize the key benefit of QLoRA fine-tuning.\\\"], return_tensors=\\\"pt\\\").to(\\\"cuda\\\")\\n\",\n        \"outputs = model.generate(**inputs, max_new_tokens=128, use_cache=True)\\n\",\n        \"print(tokenizer.batch_decode(outputs, skip_special_tokens=True)[0])\"\n      ]\n    },\n    {\n      \"cell_type\": \"code\",\n      \"execution_count\": null,\n      \"metadata\": {},\n      \"outputs\": [],\n      \"source\": [\n        \"import shutil\\n\",\n        \"shutil.make_archive(\\\"/kaggle/working/unsloth_artifact\\\", \\\"zip\\\", \\\"outputs\\\")\\n\",\n        \"print(\\\"Ready: /kaggle/working/unsloth_artifact.zip, outputs/trainer_state.json, outputs/artifact_manifest.json\\\")\"\n      ]\n    },\n    {\n      \"cell_type\": \"code\",\n      \"metadata\": {},\n      \"execution_count\": null,\n      \"outputs\": [],\n      \"source\": [\n        \"# Return trained metrics & artifact manifest directly back to Unsloth Cloud Studio\\n\",\n        \"import json, os, urllib.request\\n\",\n        \"\\n\",\n        \"STUDIO_SYNC_URL = \\\"http://localhost:3000/api/bridge/sync-back\\\"\\n\",\n        \"BRIDGE_JOB_ID = \\\"job-52820222\\\"\\n\",\n        \"BRIDGE_TOKEN = \\\"ucs_bridge_a355e7bcd1a5c98fd3dd57cc449265d6\\\"\\n\",\n        \"\\n\",\n        \"payload = {\\n\",\n        \"    \\\"jobId\\\": BRIDGE_JOB_ID,\\n\",\n        \"    \\\"bridgeToken\\\": BRIDGE_TOKEN,\\n\",\n        \"    \\\"platform\\\": \\\"kaggle\\\",\\n\",\n        \"    \\\"modelName\\\": \\\"Qwen3-8B-unsloth-bnb-4bit-qlora\\\"\\n\",\n        \"}\\n\",\n        \"for fname, key in [(\\\"outputs/trainer_state.json\\\", \\\"trainerStateJson\\\"), (\\\"outputs/artifact_manifest.json\\\", \\\"artifactManifestJson\\\"), (\\\"outputs/lora_adapter/adapter_config.json\\\", \\\"adapterConfigJson\\\")]:\\n\",\n        \"    if os.path.exists(fname):\\n\",\n        \"        with open(fname, \\\"r\\\", encoding=\\\"utf-8\\\") as f:\\n\",\n        \"            payload[key] = f.read()\\n\",\n        \"\\n\",\n        \"if \\\"trainerStateJson\\\" in payload or \\\"artifactManifestJson\\\" in payload:\\n\",\n        \"    try:\\n\",\n        \"        req = urllib.request.Request(\\n\",\n        \"            STUDIO_SYNC_URL,\\n\",\n        \"            data=json.dumps(payload).encode(\\\"utf-8\\\"),\\n\",\n        \"            headers={\\\"Content-Type\\\": \\\"application/json\\\"},\\n\",\n        \"            method=\\\"POST\\\",\\n\",\n        \"        )\\n\",\n        \"        with urllib.request.urlopen(req, timeout=20) as resp:\\n\",\n        \"            print(\\\"Synced back to Unsloth Cloud Studio:\\\", resp.status, resp.read().decode())\\n\",\n        \"    except Exception as exc:\\n\",\n        \"        print(\\\"Direct HTTP sync unavailable from external sandbox; download outputs/*.json and paste into Studio or MCP import_colab_kaggle_results:\\\", exc)\\n\",\n        \"else:\\n\",\n        \"    print(\\\"Run training cells first to generate outputs/trainer_state.json and outputs/artifact_manifest.json.\\\")\\n\"\n      ]\n    }\n  ]\n}",
+      "pythonScript": "# Unsloth Cloud Studio — Executable Training Script (kaggle)\n# Base Model: unsloth/Qwen3-8B-unsloth-bnb-4bit\n# Method: QLoRA | Precision: 4bit-nf4\n# Dataset: mcp-train\n\nimport json\nimport torch\nfrom pathlib import Path\nfrom datasets import load_dataset\nfrom unsloth import FastLanguageModel, is_bfloat16_supported\nfrom trl import SFTTrainer\nfrom transformers import TrainingArguments\n\n# 1. Inspect GPU Runtime\nassert torch.cuda.is_available(), \"CUDA GPU is required for Unsloth training. Enable GPU runtime in Colab/Kaggle.\"\ngpu_stats = torch.cuda.get_device_properties(0)\nprint(f\"GPU: {gpu_stats.name} | Total VRAM: {round(gpu_stats.total_memory / 1024**3, 2)} GB\")\n\n# 2. Load Base Model via Official Unsloth FastLanguageModel\nmodel, tokenizer = FastLanguageModel.from_pretrained(\n    model_name=\"unsloth/Qwen3-8B-unsloth-bnb-4bit\",\n    max_seq_length=2048,\n    dtype=None,  # Auto-detect fp16/bf16\n    load_in_4bit=True,\n    full_finetuning=False,\n)\n\n# 3. Apply Adapter Configuration (QLoRA)\nmodel = FastLanguageModel.get_peft_model(\n    model,\n    r=16,\n    target_modules=[\"q_proj\", \"k_proj\", \"v_proj\", \"o_proj\", \"gate_proj\", \"up_proj\", \"down_proj\"],\n    lora_alpha=32,\n    lora_dropout=0,\n    bias=\"none\",\n    use_gradient_checkpointing=\"unsloth\",\n    random_state=3407,\n    use_rslora=False,\n    loftq_config=None,\n)\n\n# 4. Write Embedded Dataset Snapshot (replace with your full JSONL path if larger)\ndataset_path = Path(\"train_data.jsonl\")\nif not dataset_path.exists():\n    sample_jsonl = '''{\"instruction\":\"Summarize QLoRA\",\"input\":\"4-bit NF4\",\"output\":\"QLoRA freezes base weights in 4-bit and trains LoRA adapters.\"}'''\n    dataset_path.write_text(sample_jsonl, encoding=\"utf-8\")\n\ndataset = load_dataset(\"json\", data_files=str(dataset_path), split=\"train\")\n\n# 5. Format Prompts Using Selected Chat Template (chatml)\nALPACA_PROMPT = \"\"\"Below is an instruction that describes a task, paired with an input that provides further context. Write a response that appropriately completes the request.\n\n### Instruction:\n{}\n\n### Input:\n{}\n\n### Response:\n{}\"\"\"\n\nEOS_TOKEN = tokenizer.eos_token\n\ndef format_examples(examples):\n    if \"prompt\" in examples and \"chosen\" in examples and \"rejected\" in examples:\n        return examples\n    if \"messages\" in examples:\n        texts = [\n            tokenizer.apply_chat_template(m, tokenize=False, add_generation_prompt=False)\n            for m in examples[\"messages\"]\n        ]\n        return {\"text\": texts}\n    instructions = examples.get(\"instruction\", examples.get(\"question\", [\"\"] * len(next(iter(examples.values())))))\n    inputs = examples.get(\"input\", examples.get(\"context\", [\"\"] * len(instructions)))\n    outputs = examples.get(\"output\", examples.get(\"answer\", examples.get(\"response\", [\"\"] * len(instructions))))\n    texts = [ALPACA_PROMPT.format(i, inp, out) + EOS_TOKEN for i, inp, out in zip(instructions, inputs, outputs)]\n    return {\"text\": texts}\n\ndataset = dataset.map(format_examples, batched=True)\n\n# 6. Configure and Execute Training\ntraining_args = TrainingArguments(\n    output_dir=\"outputs\",\n    per_device_train_batch_size=2,\n    gradient_accumulation_steps=4,\n    warmup_steps=5,\n    num_train_epochs=1,\n    max_steps=60,\n    learning_rate=0.0002,\n    fp16=not is_bfloat16_supported(),\n    bf16=is_bfloat16_supported(),\n    logging_steps=1,\n    optim=\"adamw_8bit\",\n    weight_decay=0.01,\n    lr_scheduler_type=\"cosine\",\n    seed=3407,\n    save_steps=25,\n    report_to=\"none\",\n)\n\ntrainer = SFTTrainer(\n    model=model,\n    tokenizer=tokenizer,\n    train_dataset=dataset,\n    dataset_text_field=\"text\",\n    max_seq_length=2048,\n    dataset_num_proc=2,\n    packing=False,\n    args=training_args,\n)\n\ntrainer_stats = trainer.train()\nprint(\"Training complete:\", trainer_stats.metrics)\n\n# 7. Save Real Metrics for Import Back into Unsloth Cloud Studio\nPath(\"outputs\").mkdir(parents=True, exist_ok=True)\nPath(\"outputs/trainer_state.json\").write_text(\n    json.dumps({\n        \"log_history\": trainer.state.log_history,\n        \"global_step\": trainer.state.global_step,\n        \"max_steps\": trainer.state.max_steps,\n        \"train_runtime\": trainer_stats.metrics.get(\"train_runtime\"),\n        \"train_loss\": trainer_stats.metrics.get(\"train_loss\"),\n        \"base_model\": \"unsloth/Qwen3-8B-unsloth-bnb-4bit\",\n        \"method\": \"QLoRA\",\n    }, indent=2),\n    encoding=\"utf-8\"\n)\nprint(\"Saved outputs/trainer_state.json — import this file in Unsloth Cloud Studio > Training Jobs.\")\n\n# 8. Save & Export Model (lora_adapter)\nmodel.save_pretrained(\"outputs/lora_adapter\")\ntokenizer.save_pretrained(\"outputs/lora_adapter\")\n\n# 9. Write Verifiable Artifact Manifest for Import Back into Unsloth Cloud Studio\nimport hashlib\nartifact_files = {}\nfor p in sorted(Path(\"outputs\").rglob(\"*\")):\n    if p.is_file() and p.name not in (\"artifact_manifest.json\",):\n        h = hashlib.sha256(p.read_bytes()).hexdigest()\n        artifact_files[str(p.relative_to(\"outputs\"))] = {\"size_bytes\": p.stat().st_size, \"sha256\": h}\nmanifest = {\n    \"schema_version\": \"1.0\",\n    \"base_model_id\": \"unsloth/Qwen3-8B-unsloth-bnb-4bit\",\n    \"dataset_name\": \"mcp-train\",\n    \"method\": \"QLoRA\",\n    \"precision\": \"4bit-nf4\",\n    \"lora_rank\": 16,\n    \"lora_alpha\": 32,\n    \"export_format\": \"lora_adapter\",\n    \"global_step\": trainer.state.global_step,\n    \"final_train_loss\": trainer_stats.metrics.get(\"train_loss\"),\n    \"gpu_name\": gpu_stats.name,\n    \"artifact_files\": artifact_files,\n}\nPath(\"outputs/artifact_manifest.json\").write_text(json.dumps(manifest, indent=2), encoding=\"utf-8\")\nprint(\"Saved outputs/artifact_manifest.json — import this file in Unsloth Cloud Studio > My Models.\")\n# Optional: set pushToHub=True and provide HF_TOKEN to publish to Hugging Face Hub\n",
+      "configJson": "{\n  \"baseModelId\": \"unsloth/Qwen3-8B-unsloth-bnb-4bit\",\n  \"baseModelName\": \"Qwen3-8B-unsloth-bnb-4bit\",\n  \"datasetId\": \"ds-9b57a4af\",\n  \"datasetName\": \"mcp-train\",\n  \"method\": \"QLoRA\",\n  \"provider\": \"kaggle\",\n  \"learningRate\": 0.0002,\n  \"batchSize\": 2,\n  \"gradAccumulation\": 4,\n  \"gradientAccumulation\": 4,\n  \"epochs\": 1,\n  \"maxSteps\": 60,\n  \"maxSeqLength\": 2048,\n  \"optimizer\": \"adamw_8bit\",\n  \"scheduler\": \"cosine\",\n  \"loraRank\": 16,\n  \"loraAlpha\": 32,\n  \"loraDropout\": 0,\n  \"weightDecay\": 0.01,\n  \"warmupSteps\": 5,\n  \"seed\": 3407,\n  \"precision\": \"4bit-nf4\",\n  \"checkpointSteps\": 25,\n  \"evalSteps\": 25,\n  \"gradientCheckpointing\": \"unsloth\",\n  \"chatTemplate\": \"chatml\",\n  \"exportFormat\": \"lora_adapter\",\n  \"pushToHub\": false,\n  \"hubRepoId\": \"\"\n}",
+      "validationStatus": "Valid JSON / Syntax Verified",
+      "createdAt": "2026-12-22T22:27:43.321Z"
+    },
+    {
+      "id": "nb-be1915a5",
+      "projectId": "proj-econ-ar",
+      "jobId": "job-68f6644c",
+      "title": "Qwen3-8B-unsloth-bnb-4bit (google-colab)",
+      "target": "google-colab",
+      "method": "QLoRA",
+      "modelId": "unsloth/Qwen3-8B-unsloth-bnb-4bit",
+      "datasetName": "mcp-train",
+      "config": {
+        "baseModelId": "unsloth/Qwen3-8B-unsloth-bnb-4bit",
+        "baseModelName": "Qwen3-8B-unsloth-bnb-4bit",
+        "datasetId": "ds-45e3e5e2",
+        "datasetName": "mcp-train",
+        "method": "QLoRA",
+        "provider": "google-colab",
+        "learningRate": 0.0002,
+        "batchSize": 2,
+        "gradAccumulation": 4,
+        "gradientAccumulation": 4,
+        "epochs": 1,
+        "maxSteps": 60,
+        "maxSeqLength": 2048,
+        "optimizer": "adamw_8bit",
+        "scheduler": "cosine",
+        "loraRank": 16,
+        "loraAlpha": 32,
+        "loraDropout": 0,
+        "weightDecay": 0.01,
+        "warmupSteps": 5,
+        "seed": 3407,
+        "precision": "4bit-nf4",
+        "checkpointSteps": 25,
+        "evalSteps": 25,
+        "gradientCheckpointing": "unsloth",
+        "chatTemplate": "chatml",
+        "exportFormat": "lora_adapter",
+        "pushToHub": false,
+        "hubRepoId": ""
+      },
+      "ipynbJson": "{\n  \"nbformat\": 4,\n  \"nbformat_minor\": 5,\n  \"metadata\": {\n    \"accelerator\": \"GPU\",\n    \"colab\": {\n      \"name\": \"unsloth_qlora.ipynb\",\n      \"provenance\": [],\n      \"gpuType\": \"T4\"\n    },\n    \"kernelspec\": {\n      \"display_name\": \"Python 3\",\n      \"language\": \"python\",\n      \"name\": \"python3\"\n    },\n    \"language_info\": {\n      \"name\": \"python\",\n      \"version\": \"3.10.12\"\n    }\n  },\n  \"cells\": [\n    {\n      \"cell_type\": \"code\",\n      \"metadata\": {},\n      \"execution_count\": null,\n      \"outputs\": [],\n      \"source\": [\n        \"# Optional: Mount Google Drive to persist checkpoints across Colab disconnects\\n\",\n        \"from google.colab import drive\\n\",\n        \"import os\\n\",\n        \"if not os.path.exists(\\\"/content/drive/MyDrive\\\"):\\n\",\n        \"    print(\\\"Tip: Run drive.mount('/content/drive') if you want persistent Google Drive backups.\\\")\\n\"\n      ]\n    },\n    {\n      \"cell_type\": \"markdown\",\n      \"metadata\": {},\n      \"source\": [\n        \"# Unsloth Cloud Studio — QLoRA Training Notebook (Google Colab)\\n\",\n        \"\\n\",\n        \"- **Base Model**: `unsloth/Qwen3-8B-unsloth-bnb-4bit`\\n\",\n        \"- **Dataset**: `mcp-train`\\n\",\n        \"- **Method**: `QLoRA` | **LoRA r/alpha**: `16/32` | **LR**: `0.0002`\\n\",\n        \"- **Export Format**: `lora_adapter`\\n\",\n        \"\\n\",\n        \"> **Free GPU Note**: Select a GPU runtime (Runtime → Change runtime type → T4 GPU). GPU availability is subject to provider quotas.\"\n      ]\n    },\n    {\n      \"cell_type\": \"code\",\n      \"execution_count\": null,\n      \"metadata\": {},\n      \"outputs\": [],\n      \"source\": [\n        \"!pip install --no-deps bitsandbytes accelerate xformers==0.0.29.post3 peft trl triton cut_cross_entropy unsloth_zoo\\n\",\n        \"!pip install sentencepiece protobuf datasets huggingface_hub hf_transfer\\n\",\n        \"!pip install --no-deps unsloth\"\n      ]\n    },\n    {\n      \"cell_type\": \"code\",\n      \"execution_count\": null,\n      \"metadata\": {},\n      \"outputs\": [],\n      \"source\": [\n        \"# Unsloth Cloud Studio — Executable Training Script (google-colab)\\n\",\n        \"# Base Model: unsloth/Qwen3-8B-unsloth-bnb-4bit\\n\",\n        \"# Method: QLoRA | Precision: 4bit-nf4\\n\",\n        \"# Dataset: mcp-train\\n\",\n        \"\\n\",\n        \"import json\\n\",\n        \"import torch\\n\",\n        \"from pathlib import Path\\n\",\n        \"from datasets import load_dataset\\n\",\n        \"from unsloth import FastLanguageModel, is_bfloat16_supported\\n\",\n        \"from trl import SFTTrainer\\n\",\n        \"from transformers import TrainingArguments\\n\",\n        \"\\n\",\n        \"# 1. Inspect GPU Runtime\\n\",\n        \"assert torch.cuda.is_available(), \\\"CUDA GPU is required for Unsloth training. Enable GPU runtime in Colab/Kaggle.\\\"\\n\",\n        \"gpu_stats = torch.cuda.get_device_properties(0)\\n\",\n        \"print(f\\\"GPU: {gpu_stats.name} | Total VRAM: {round(gpu_stats.total_memory / 1024**3, 2)} GB\\\")\"\n      ]\n    },\n    {\n      \"cell_type\": \"code\",\n      \"execution_count\": null,\n      \"metadata\": {},\n      \"outputs\": [],\n      \"source\": [\n        \"# 2. Load Base Model via Official Unsloth FastLanguageModel\\n\",\n        \"model, tokenizer = FastLanguageModel.from_pretrained(\\n\",\n        \"    model_name=\\\"unsloth/Qwen3-8B-unsloth-bnb-4bit\\\",\\n\",\n        \"    max_seq_length=2048,\\n\",\n        \"    dtype=None,  # Auto-detect fp16/bf16\\n\",\n        \"    load_in_4bit=True,\\n\",\n        \"    full_finetuning=False,\\n\",\n        \")\\n\",\n        \"\\n\",\n        \"# 3. Apply Adapter Configuration (QLoRA)\\n\",\n        \"model = FastLanguageModel.get_peft_model(\\n\",\n        \"    model,\\n\",\n        \"    r=16,\\n\",\n        \"    target_modules=[\\\"q_proj\\\", \\\"k_proj\\\", \\\"v_proj\\\", \\\"o_proj\\\", \\\"gate_proj\\\", \\\"up_proj\\\", \\\"down_proj\\\"],\\n\",\n        \"    lora_alpha=32,\\n\",\n        \"    lora_dropout=0,\\n\",\n        \"    bias=\\\"none\\\",\\n\",\n        \"    use_gradient_checkpointing=\\\"unsloth\\\",\\n\",\n        \"    random_state=3407,\\n\",\n        \"    use_rslora=False,\\n\",\n        \"    loftq_config=None,\\n\",\n        \")\\n\",\n        \"\\n\",\n        \"# 4. Write Embedded Dataset Snapshot (replace with your full JSONL path if larger)\\n\",\n        \"dataset_path = Path(\\\"train_data.jsonl\\\")\\n\",\n        \"if not dataset_path.exists():\\n\",\n        \"    sample_jsonl = '''{\\\"instruction\\\":\\\"Summarize QLoRA\\\",\\\"input\\\":\\\"4-bit NF4\\\",\\\"output\\\":\\\"QLoRA freezes base weights in 4-bit and trains LoRA adapters.\\\"}'''\\n\",\n        \"    dataset_path.write_text(sample_jsonl, encoding=\\\"utf-8\\\")\\n\",\n        \"\\n\",\n        \"dataset = load_dataset(\\\"json\\\", data_files=str(dataset_path), split=\\\"train\\\")\\n\",\n        \"\\n\",\n        \"# 5. Format Prompts Using Selected Chat Template (chatml)\\n\",\n        \"ALPACA_PROMPT = \\\"\\\"\\\"Below is an instruction that describes a task, paired with an input that provides further context. Write a response that appropriately completes the request.\\n\",\n        \"\\n\",\n        \"### Instruction:\\n\",\n        \"{}\\n\",\n        \"\\n\",\n        \"### Input:\\n\",\n        \"{}\\n\",\n        \"\\n\",\n        \"### Response:\\n\",\n        \"{}\\\"\\\"\\\"\\n\",\n        \"\\n\",\n        \"EOS_TOKEN = tokenizer.eos_token\\n\",\n        \"\\n\",\n        \"def format_examples(examples):\\n\",\n        \"    if \\\"prompt\\\" in examples and \\\"chosen\\\" in examples and \\\"rejected\\\" in examples:\\n\",\n        \"        return examples\\n\",\n        \"    if \\\"messages\\\" in examples:\\n\",\n        \"        texts = [\\n\",\n        \"            tokenizer.apply_chat_template(m, tokenize=False, add_generation_prompt=False)\\n\",\n        \"            for m in examples[\\\"messages\\\"]\\n\",\n        \"        ]\\n\",\n        \"        return {\\\"text\\\": texts}\\n\",\n        \"    instructions = examples.get(\\\"instruction\\\", examples.get(\\\"question\\\", [\\\"\\\"] * len(next(iter(examples.values())))))\\n\",\n        \"    inputs = examples.get(\\\"input\\\", examples.get(\\\"context\\\", [\\\"\\\"] * len(instructions)))\\n\",\n        \"    outputs = examples.get(\\\"output\\\", examples.get(\\\"answer\\\", examples.get(\\\"response\\\", [\\\"\\\"] * len(instructions))))\\n\",\n        \"    texts = [ALPACA_PROMPT.format(i, inp, out) + EOS_TOKEN for i, inp, out in zip(instructions, inputs, outputs)]\\n\",\n        \"    return {\\\"text\\\": texts}\\n\",\n        \"\\n\",\n        \"dataset = dataset.map(format_examples, batched=True)\"\n      ]\n    },\n    {\n      \"cell_type\": \"code\",\n      \"execution_count\": null,\n      \"metadata\": {},\n      \"outputs\": [],\n      \"source\": [\n        \"# 6. Configure and Execute Training\\n\",\n        \"training_args = TrainingArguments(\\n\",\n        \"    output_dir=\\\"outputs\\\",\\n\",\n        \"    per_device_train_batch_size=2,\\n\",\n        \"    gradient_accumulation_steps=4,\\n\",\n        \"    warmup_steps=5,\\n\",\n        \"    num_train_epochs=1,\\n\",\n        \"    max_steps=60,\\n\",\n        \"    learning_rate=0.0002,\\n\",\n        \"    fp16=not is_bfloat16_supported(),\\n\",\n        \"    bf16=is_bfloat16_supported(),\\n\",\n        \"    logging_steps=1,\\n\",\n        \"    optim=\\\"adamw_8bit\\\",\\n\",\n        \"    weight_decay=0.01,\\n\",\n        \"    lr_scheduler_type=\\\"cosine\\\",\\n\",\n        \"    seed=3407,\\n\",\n        \"    save_steps=25,\\n\",\n        \"    report_to=\\\"none\\\",\\n\",\n        \")\\n\",\n        \"\\n\",\n        \"trainer = SFTTrainer(\\n\",\n        \"    model=model,\\n\",\n        \"    tokenizer=tokenizer,\\n\",\n        \"    train_dataset=dataset,\\n\",\n        \"    dataset_text_field=\\\"text\\\",\\n\",\n        \"    max_seq_length=2048,\\n\",\n        \"    dataset_num_proc=2,\\n\",\n        \"    packing=False,\\n\",\n        \"    args=training_args,\\n\",\n        \")\\n\",\n        \"\\n\",\n        \"trainer_stats = trainer.train()\\n\",\n        \"print(\\\"Training complete:\\\", trainer_stats.metrics)\\n\",\n        \"\\n\",\n        \"# 7. Save Real Metrics for Import Back into Unsloth Cloud Studio\\n\",\n        \"Path(\\\"outputs\\\").mkdir(parents=True, exist_ok=True)\\n\",\n        \"Path(\\\"outputs/trainer_state.json\\\").write_text(\\n\",\n        \"    json.dumps({\\n\",\n        \"        \\\"log_history\\\": trainer.state.log_history,\\n\",\n        \"        \\\"global_step\\\": trainer.state.global_step,\\n\",\n        \"        \\\"max_steps\\\": trainer.state.max_steps,\\n\",\n        \"        \\\"train_runtime\\\": trainer_stats.metrics.get(\\\"train_runtime\\\"),\\n\",\n        \"        \\\"train_loss\\\": trainer_stats.metrics.get(\\\"train_loss\\\"),\\n\",\n        \"        \\\"base_model\\\": \\\"unsloth/Qwen3-8B-unsloth-bnb-4bit\\\",\\n\",\n        \"        \\\"method\\\": \\\"QLoRA\\\",\\n\",\n        \"    }, indent=2),\\n\",\n        \"    encoding=\\\"utf-8\\\"\\n\",\n        \")\\n\",\n        \"print(\\\"Saved outputs/trainer_state.json — import this file in Unsloth Cloud Studio > Training Jobs.\\\")\\n\",\n        \"\\n\",\n        \"# 8. Save & Export Model (lora_adapter)\\n\",\n        \"model.save_pretrained(\\\"outputs/lora_adapter\\\")\\n\",\n        \"tokenizer.save_pretrained(\\\"outputs/lora_adapter\\\")\\n\",\n        \"\\n\",\n        \"# 9. Write Verifiable Artifact Manifest for Import Back into Unsloth Cloud Studio\\n\",\n        \"import hashlib\\n\",\n        \"artifact_files = {}\\n\",\n        \"for p in sorted(Path(\\\"outputs\\\").rglob(\\\"*\\\")):\\n\",\n        \"    if p.is_file() and p.name not in (\\\"artifact_manifest.json\\\",):\\n\",\n        \"        h = hashlib.sha256(p.read_bytes()).hexdigest()\\n\",\n        \"        artifact_files[str(p.relative_to(\\\"outputs\\\"))] = {\\\"size_bytes\\\": p.stat().st_size, \\\"sha256\\\": h}\\n\",\n        \"manifest = {\\n\",\n        \"    \\\"schema_version\\\": \\\"1.0\\\",\\n\",\n        \"    \\\"base_model_id\\\": \\\"unsloth/Qwen3-8B-unsloth-bnb-4bit\\\",\\n\",\n        \"    \\\"dataset_name\\\": \\\"mcp-train\\\",\\n\",\n        \"    \\\"method\\\": \\\"QLoRA\\\",\\n\",\n        \"    \\\"precision\\\": \\\"4bit-nf4\\\",\\n\",\n        \"    \\\"lora_rank\\\": 16,\\n\",\n        \"    \\\"lora_alpha\\\": 32,\\n\",\n        \"    \\\"export_format\\\": \\\"lora_adapter\\\",\\n\",\n        \"    \\\"global_step\\\": trainer.state.global_step,\\n\",\n        \"    \\\"final_train_loss\\\": trainer_stats.metrics.get(\\\"train_loss\\\"),\\n\",\n        \"    \\\"gpu_name\\\": gpu_stats.name,\\n\",\n        \"    \\\"artifact_files\\\": artifact_files,\\n\",\n        \"}\\n\",\n        \"Path(\\\"outputs/artifact_manifest.json\\\").write_text(json.dumps(manifest, indent=2), encoding=\\\"utf-8\\\")\\n\",\n        \"print(\\\"Saved outputs/artifact_manifest.json — import this file in Unsloth Cloud Studio > My Models.\\\")\\n\",\n        \"# Optional: set pushToHub=True and provide HF_TOKEN to publish to Hugging Face Hub\"\n      ]\n    },\n    {\n      \"cell_type\": \"code\",\n      \"execution_count\": null,\n      \"metadata\": {},\n      \"outputs\": [],\n      \"source\": [\n        \"# Quick Inference Check Using Trained Model\\n\",\n        \"FastLanguageModel.for_inference(model)\\n\",\n        \"inputs = tokenizer([\\\"Summarize the key benefit of QLoRA fine-tuning.\\\"], return_tensors=\\\"pt\\\").to(\\\"cuda\\\")\\n\",\n        \"outputs = model.generate(**inputs, max_new_tokens=128, use_cache=True)\\n\",\n        \"print(tokenizer.batch_decode(outputs, skip_special_tokens=True)[0])\"\n      ]\n    },\n    {\n      \"cell_type\": \"code\",\n      \"execution_count\": null,\n      \"metadata\": {},\n      \"outputs\": [],\n      \"source\": [\n        \"from google.colab import files\\n\",\n        \"import shutil\\n\",\n        \"\\n\",\n        \"# Download real training metrics and verifiable artifact manifest\\n\",\n        \"files.download(\\\"outputs/trainer_state.json\\\")\\n\",\n        \"files.download(\\\"outputs/artifact_manifest.json\\\")\\n\",\n        \"\\n\",\n        \"# Zip & download exported adapter/model artifact\\n\",\n        \"shutil.make_archive(\\\"unsloth_artifact\\\", \\\"zip\\\", \\\"outputs\\\")\\n\",\n        \"files.download(\\\"unsloth_artifact.zip\\\")\"\n      ]\n    },\n    {\n      \"cell_type\": \"code\",\n      \"metadata\": {},\n      \"execution_count\": null,\n      \"outputs\": [],\n      \"source\": [\n        \"# Return trained metrics & artifact manifest directly back to Unsloth Cloud Studio\\n\",\n        \"import json, os, urllib.request\\n\",\n        \"\\n\",\n        \"STUDIO_SYNC_URL = \\\"http://localhost:3000/api/bridge/sync-back\\\"\\n\",\n        \"BRIDGE_JOB_ID = \\\"job-68f6644c\\\"\\n\",\n        \"BRIDGE_TOKEN = \\\"ucs_bridge_8d3ba497fd700c760887f51b939fa71f\\\"\\n\",\n        \"\\n\",\n        \"payload = {\\n\",\n        \"    \\\"jobId\\\": BRIDGE_JOB_ID,\\n\",\n        \"    \\\"bridgeToken\\\": BRIDGE_TOKEN,\\n\",\n        \"    \\\"platform\\\": \\\"google-colab\\\",\\n\",\n        \"    \\\"modelName\\\": \\\"Qwen3-8B-unsloth-bnb-4bit-qlora\\\"\\n\",\n        \"}\\n\",\n        \"for fname, key in [(\\\"outputs/trainer_state.json\\\", \\\"trainerStateJson\\\"), (\\\"outputs/artifact_manifest.json\\\", \\\"artifactManifestJson\\\"), (\\\"outputs/lora_adapter/adapter_config.json\\\", \\\"adapterConfigJson\\\")]:\\n\",\n        \"    if os.path.exists(fname):\\n\",\n        \"        with open(fname, \\\"r\\\", encoding=\\\"utf-8\\\") as f:\\n\",\n        \"            payload[key] = f.read()\\n\",\n        \"\\n\",\n        \"if \\\"trainerStateJson\\\" in payload or \\\"artifactManifestJson\\\" in payload:\\n\",\n        \"    try:\\n\",\n        \"        req = urllib.request.Request(\\n\",\n        \"            STUDIO_SYNC_URL,\\n\",\n        \"            data=json.dumps(payload).encode(\\\"utf-8\\\"),\\n\",\n        \"            headers={\\\"Content-Type\\\": \\\"application/json\\\"},\\n\",\n        \"            method=\\\"POST\\\",\\n\",\n        \"        )\\n\",\n        \"        with urllib.request.urlopen(req, timeout=20) as resp:\\n\",\n        \"            print(\\\"Synced back to Unsloth Cloud Studio:\\\", resp.status, resp.read().decode())\\n\",\n        \"    except Exception as exc:\\n\",\n        \"        print(\\\"Direct HTTP sync unavailable from external sandbox; download outputs/*.json and paste into Studio or MCP import_colab_kaggle_results:\\\", exc)\\n\",\n        \"else:\\n\",\n        \"    print(\\\"Run training cells first to generate outputs/trainer_state.json and outputs/artifact_manifest.json.\\\")\\n\"\n      ]\n    }\n  ]\n}",
+      "pythonScript": "# Unsloth Cloud Studio — Executable Training Script (google-colab)\n# Base Model: unsloth/Qwen3-8B-unsloth-bnb-4bit\n# Method: QLoRA | Precision: 4bit-nf4\n# Dataset: mcp-train\n\nimport json\nimport torch\nfrom pathlib import Path\nfrom datasets import load_dataset\nfrom unsloth import FastLanguageModel, is_bfloat16_supported\nfrom trl import SFTTrainer\nfrom transformers import TrainingArguments\n\n# 1. Inspect GPU Runtime\nassert torch.cuda.is_available(), \"CUDA GPU is required for Unsloth training. Enable GPU runtime in Colab/Kaggle.\"\ngpu_stats = torch.cuda.get_device_properties(0)\nprint(f\"GPU: {gpu_stats.name} | Total VRAM: {round(gpu_stats.total_memory / 1024**3, 2)} GB\")\n\n# 2. Load Base Model via Official Unsloth FastLanguageModel\nmodel, tokenizer = FastLanguageModel.from_pretrained(\n    model_name=\"unsloth/Qwen3-8B-unsloth-bnb-4bit\",\n    max_seq_length=2048,\n    dtype=None,  # Auto-detect fp16/bf16\n    load_in_4bit=True,\n    full_finetuning=False,\n)\n\n# 3. Apply Adapter Configuration (QLoRA)\nmodel = FastLanguageModel.get_peft_model(\n    model,\n    r=16,\n    target_modules=[\"q_proj\", \"k_proj\", \"v_proj\", \"o_proj\", \"gate_proj\", \"up_proj\", \"down_proj\"],\n    lora_alpha=32,\n    lora_dropout=0,\n    bias=\"none\",\n    use_gradient_checkpointing=\"unsloth\",\n    random_state=3407,\n    use_rslora=False,\n    loftq_config=None,\n)\n\n# 4. Write Embedded Dataset Snapshot (replace with your full JSONL path if larger)\ndataset_path = Path(\"train_data.jsonl\")\nif not dataset_path.exists():\n    sample_jsonl = '''{\"instruction\":\"Summarize QLoRA\",\"input\":\"4-bit NF4\",\"output\":\"QLoRA freezes base weights in 4-bit and trains LoRA adapters.\"}'''\n    dataset_path.write_text(sample_jsonl, encoding=\"utf-8\")\n\ndataset = load_dataset(\"json\", data_files=str(dataset_path), split=\"train\")\n\n# 5. Format Prompts Using Selected Chat Template (chatml)\nALPACA_PROMPT = \"\"\"Below is an instruction that describes a task, paired with an input that provides further context. Write a response that appropriately completes the request.\n\n### Instruction:\n{}\n\n### Input:\n{}\n\n### Response:\n{}\"\"\"\n\nEOS_TOKEN = tokenizer.eos_token\n\ndef format_examples(examples):\n    if \"prompt\" in examples and \"chosen\" in examples and \"rejected\" in examples:\n        return examples\n    if \"messages\" in examples:\n        texts = [\n            tokenizer.apply_chat_template(m, tokenize=False, add_generation_prompt=False)\n            for m in examples[\"messages\"]\n        ]\n        return {\"text\": texts}\n    instructions = examples.get(\"instruction\", examples.get(\"question\", [\"\"] * len(next(iter(examples.values())))))\n    inputs = examples.get(\"input\", examples.get(\"context\", [\"\"] * len(instructions)))\n    outputs = examples.get(\"output\", examples.get(\"answer\", examples.get(\"response\", [\"\"] * len(instructions))))\n    texts = [ALPACA_PROMPT.format(i, inp, out) + EOS_TOKEN for i, inp, out in zip(instructions, inputs, outputs)]\n    return {\"text\": texts}\n\ndataset = dataset.map(format_examples, batched=True)\n\n# 6. Configure and Execute Training\ntraining_args = TrainingArguments(\n    output_dir=\"outputs\",\n    per_device_train_batch_size=2,\n    gradient_accumulation_steps=4,\n    warmup_steps=5,\n    num_train_epochs=1,\n    max_steps=60,\n    learning_rate=0.0002,\n    fp16=not is_bfloat16_supported(),\n    bf16=is_bfloat16_supported(),\n    logging_steps=1,\n    optim=\"adamw_8bit\",\n    weight_decay=0.01,\n    lr_scheduler_type=\"cosine\",\n    seed=3407,\n    save_steps=25,\n    report_to=\"none\",\n)\n\ntrainer = SFTTrainer(\n    model=model,\n    tokenizer=tokenizer,\n    train_dataset=dataset,\n    dataset_text_field=\"text\",\n    max_seq_length=2048,\n    dataset_num_proc=2,\n    packing=False,\n    args=training_args,\n)\n\ntrainer_stats = trainer.train()\nprint(\"Training complete:\", trainer_stats.metrics)\n\n# 7. Save Real Metrics for Import Back into Unsloth Cloud Studio\nPath(\"outputs\").mkdir(parents=True, exist_ok=True)\nPath(\"outputs/trainer_state.json\").write_text(\n    json.dumps({\n        \"log_history\": trainer.state.log_history,\n        \"global_step\": trainer.state.global_step,\n        \"max_steps\": trainer.state.max_steps,\n        \"train_runtime\": trainer_stats.metrics.get(\"train_runtime\"),\n        \"train_loss\": trainer_stats.metrics.get(\"train_loss\"),\n        \"base_model\": \"unsloth/Qwen3-8B-unsloth-bnb-4bit\",\n        \"method\": \"QLoRA\",\n    }, indent=2),\n    encoding=\"utf-8\"\n)\nprint(\"Saved outputs/trainer_state.json — import this file in Unsloth Cloud Studio > Training Jobs.\")\n\n# 8. Save & Export Model (lora_adapter)\nmodel.save_pretrained(\"outputs/lora_adapter\")\ntokenizer.save_pretrained(\"outputs/lora_adapter\")\n\n# 9. Write Verifiable Artifact Manifest for Import Back into Unsloth Cloud Studio\nimport hashlib\nartifact_files = {}\nfor p in sorted(Path(\"outputs\").rglob(\"*\")):\n    if p.is_file() and p.name not in (\"artifact_manifest.json\",):\n        h = hashlib.sha256(p.read_bytes()).hexdigest()\n        artifact_files[str(p.relative_to(\"outputs\"))] = {\"size_bytes\": p.stat().st_size, \"sha256\": h}\nmanifest = {\n    \"schema_version\": \"1.0\",\n    \"base_model_id\": \"unsloth/Qwen3-8B-unsloth-bnb-4bit\",\n    \"dataset_name\": \"mcp-train\",\n    \"method\": \"QLoRA\",\n    \"precision\": \"4bit-nf4\",\n    \"lora_rank\": 16,\n    \"lora_alpha\": 32,\n    \"export_format\": \"lora_adapter\",\n    \"global_step\": trainer.state.global_step,\n    \"final_train_loss\": trainer_stats.metrics.get(\"train_loss\"),\n    \"gpu_name\": gpu_stats.name,\n    \"artifact_files\": artifact_files,\n}\nPath(\"outputs/artifact_manifest.json\").write_text(json.dumps(manifest, indent=2), encoding=\"utf-8\")\nprint(\"Saved outputs/artifact_manifest.json — import this file in Unsloth Cloud Studio > My Models.\")\n# Optional: set pushToHub=True and provide HF_TOKEN to publish to Hugging Face Hub\n",
+      "configJson": "{\n  \"baseModelId\": \"unsloth/Qwen3-8B-unsloth-bnb-4bit\",\n  \"baseModelName\": \"Qwen3-8B-unsloth-bnb-4bit\",\n  \"datasetId\": \"ds-45e3e5e2\",\n  \"datasetName\": \"mcp-train\",\n  \"method\": \"QLoRA\",\n  \"provider\": \"google-colab\",\n  \"learningRate\": 0.0002,\n  \"batchSize\": 2,\n  \"gradAccumulation\": 4,\n  \"gradientAccumulation\": 4,\n  \"epochs\": 1,\n  \"maxSteps\": 60,\n  \"maxSeqLength\": 2048,\n  \"optimizer\": \"adamw_8bit\",\n  \"scheduler\": \"cosine\",\n  \"loraRank\": 16,\n  \"loraAlpha\": 32,\n  \"loraDropout\": 0,\n  \"weightDecay\": 0.01,\n  \"warmupSteps\": 5,\n  \"seed\": 3407,\n  \"precision\": \"4bit-nf4\",\n  \"checkpointSteps\": 25,\n  \"evalSteps\": 25,\n  \"gradientCheckpointing\": \"unsloth\",\n  \"chatTemplate\": \"chatml\",\n  \"exportFormat\": \"lora_adapter\",\n  \"pushToHub\": false,\n  \"hubRepoId\": \"\"\n}",
+      "validationStatus": "Valid JSON / Syntax Verified",
+      "createdAt": "2026-12-22T22:27:43.316Z"
+    },
+    {
       "id": "nb-fe871a6d",
       "projectId": "proj-econ-ar",
       "jobId": "job-71bec2a8",
@@ -1716,6 +2372,36 @@
   ],
   "checkpoints": [
     {
+      "id": "ckpt-53ad8419",
+      "projectId": "proj-econ-ar",
+      "jobId": "job-c582b9f1",
+      "jobName": "Qwen3-8B-unsloth-bnb-4bit-qlora-colab",
+      "step": 20,
+      "name": "Qwen3-8B-unsloth-bnb-4bit-qlora-colab-ckpt",
+      "format": "LoRA Adapter",
+      "sizeMb": 160,
+      "trainLoss": 0.41,
+      "valLoss": 0.44,
+      "storageBackend": "Local Workspace",
+      "source": "Imported Metadata",
+      "createdAt": "2026-12-22T22:28:05.603Z"
+    },
+    {
+      "id": "ckpt-ce4686c4",
+      "projectId": "proj-econ-ar",
+      "jobId": "job-68f6644c",
+      "jobName": "Qwen3-8B-unsloth-bnb-4bit-qlora-colab",
+      "step": 20,
+      "name": "Qwen3-8B-unsloth-bnb-4bit-qlora-colab-ckpt",
+      "format": "LoRA Adapter",
+      "sizeMb": 160,
+      "trainLoss": 0.41,
+      "valLoss": 0.44,
+      "storageBackend": "Local Workspace",
+      "source": "Imported Metadata",
+      "createdAt": "2026-12-22T22:27:43.324Z"
+    },
+    {
       "id": "ckpt-e20d4286",
       "projectId": "proj-econ-ar",
       "jobId": "job-4b8f7d2f",
@@ -1777,6 +2463,40 @@
     }
   ],
   "registeredModels": [
+    {
+      "id": "reg-1d62a03d",
+      "projectId": "proj-econ-ar",
+      "name": "Qwen3-8B-unsloth-bnb-4bit-qlora-colab",
+      "baseModelId": "unsloth/Qwen3-8B-unsloth-bnb-4bit",
+      "version": "v1.0.0-colab",
+      "method": "QLoRA",
+      "formats": [
+        "LoRA Adapter"
+      ],
+      "sizeGb": 0.156,
+      "checkpointId": "ckpt-53ad8419",
+      "license": "apache-2.0",
+      "privacy": "Private",
+      "description": "Synced back after training on Tesla T4 16GB via google-colab MCP Bridge.",
+      "createdAt": "2026-12-22T22:28:05.603Z"
+    },
+    {
+      "id": "reg-9586e6d4",
+      "projectId": "proj-econ-ar",
+      "name": "Qwen3-8B-unsloth-bnb-4bit-qlora-colab",
+      "baseModelId": "unsloth/Qwen3-8B-unsloth-bnb-4bit",
+      "version": "v1.0.0-colab",
+      "method": "QLoRA",
+      "formats": [
+        "LoRA Adapter"
+      ],
+      "sizeGb": 0.156,
+      "checkpointId": "ckpt-ce4686c4",
+      "license": "apache-2.0",
+      "privacy": "Private",
+      "description": "Synced back after training on Tesla T4 16GB via google-colab MCP Bridge.",
+      "createdAt": "2026-12-22T22:27:43.324Z"
+    },
     {
       "id": "reg-92259493",
       "projectId": "proj-econ-ar",
@@ -2252,9 +2972,29 @@
     "bridge_token:job-c3de4af9": "c8c7bbd039484a698e83099f20d336ce192eb0c3d28d43febd6cc7f0d0441c38",
     "bridge_token:job-3803b84c": "655f045d6f47a60f81d2c8d88b42d03fcf6351593f70af9c7ae3d7d6c7db6722",
     "bridge_token:job-4b8f7d2f": "bfa815bca6285a0ca5db370c978e15e43c8e93d68570a5977163f7cdd3abd5e0",
-    "bridge_token:job-71bec2a8": "dd2c5b7a4ba9ece68dcbe913897e8663e5c9c94899e7256c534d46873814b5e7"
+    "bridge_token:job-71bec2a8": "dd2c5b7a4ba9ece68dcbe913897e8663e5c9c94899e7256c534d46873814b5e7",
+    "bridge_token:job-68f6644c": "cd97d6c183814e45de48e9b4d89ecc1c99ab3cd3d509a79eb0296011374ce2a6",
+    "bridge_token:job-52820222": "2f9737465c5d7061ecd8aeed00aeb4ca7b83cb473f0ac0c91478ec5f4d677ca5",
+    "bridge_token:job-c582b9f1": "5ff8a7c1413b9b1841c27b8f56491ca7afd16d386ad40b598e7eaf919e8f29c2",
+    "bridge_token:job-9bb9cae3": "ab51fb636aa74d7caeb5f9b37a8c62d593e763bdbb4ad828c4062a6435a84d1b"
   },
   "notifications": [
+    {
+      "id": "notif-30ebd2b8",
+      "type": "checkpoint",
+      "title": "Post-training sync received",
+      "detail": "Imported \"Qwen3-8B-unsloth-bnb-4bit-qlora-colab\" (2 metric steps) back into studio.",
+      "read": false,
+      "createdAt": "2026-12-22T22:28:05.603Z"
+    },
+    {
+      "id": "notif-11d17e7a",
+      "type": "checkpoint",
+      "title": "Post-training sync received",
+      "detail": "Imported \"Qwen3-8B-unsloth-bnb-4bit-qlora-colab\" (2 metric steps) back into studio.",
+      "read": false,
+      "createdAt": "2026-12-22T22:27:43.324Z"
+    },
     {
       "id": "notif-72a337d6",
       "type": "checkpoint",

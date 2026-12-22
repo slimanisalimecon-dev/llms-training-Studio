@@ -3,6 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from audit_training import audit_directory_or_files
 from train import build_manifest, validate_jsonl_dataset
 from validate_pipeline import validate_notebook, validate_python_file
 
@@ -11,7 +12,7 @@ WORKER_DIR = Path(__file__).parent
 
 class TestUnslothWorker(unittest.TestCase):
     def test_worker_scripts_parse_cleanly(self):
-        for name in ("train.py", "export.py", "inference.py", "validate_pipeline.py"):
+        for name in ("train.py", "export.py", "inference.py", "validate_pipeline.py", "audit_training.py"):
             errs = validate_python_file(WORKER_DIR / name)
             self.assertEqual(errs, [], f"Syntax errors in {name}: {errs}")
 
@@ -65,6 +66,23 @@ class TestUnslothWorker(unittest.TestCase):
             }
             nb_path.write_text(json.dumps(nb), encoding="utf-8")
             self.assertEqual(validate_notebook(nb_path), [])
+
+    def test_training_auditor_rejects_linear_fake(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ts = Path(tmp) / "trainer_state.json"
+            ts.write_text(
+                json.dumps(
+                    {
+                        "log_history": [
+                            {"step": i * 10, "loss": 2.0 - 0.2 * i}
+                            for i in range(6)
+                        ]
+                    }
+                ),
+                encoding="utf-8",
+            )
+            res = audit_directory_or_files(trainer_state_path=ts)
+            self.assertEqual(res["verdict"], "REJECTED_SUSPICIOUS_OR_FAKE")
 
 
 if __name__ == "__main__":

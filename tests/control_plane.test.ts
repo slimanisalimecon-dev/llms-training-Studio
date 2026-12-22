@@ -15,6 +15,7 @@ import {
   importColabOrKaggleResults,
   prepareColabOrKaggleBundle,
 } from '../server/colabKaggleBridge.ts';
+import { auditTrainingRun } from '../server/trainingAuditor.ts';
 import {
   isSafeArtifactPath,
   mapLegacyStatusToLifecycle,
@@ -710,7 +711,7 @@ describe('Part 9 Phase 8 Multi-Agent Workflow DAG Validator', () => {
 
     const toolsRes = await handleMcpJsonRpc({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
     const tools = (toolsRes?.result as { tools: Array<{ name: string }> }).tools;
-    assert.equal(tools.length, 16);
+    assert.equal(tools.length, 17);
 
     const searchRes = await handleMcpJsonRpc({
       jsonrpc: '2.0',
@@ -829,6 +830,72 @@ describe('Part 9 Phase 8 Multi-Agent Workflow DAG Validator', () => {
     assert.equal(synced.jobStatus, 'Completed');
     assert.equal(synced.parsedMetricsCount, 2);
     assert.ok(synced.registeredModel?.name.includes('colab'));
+  });
+
+  test('Training Integrity & Efficiency Auditor verifies authentic runs and rejects fake/frozen/linear fraud', () => {
+    // 1. Authentic non-linear convergence + valid manifest
+    const good = auditTrainingRun({
+      jobName: 'Authentic Qwen3 QLoRA',
+      provenance: 'Imported Real Metrics',
+      expectedLoraRank: 16,
+      metrics: [
+        { step: 10, loss: 2.34, evalLoss: 2.38, gradNorm: 1.42, learningRate: 2e-4 } as unknown as import('../src/types.ts').MetricPoint,
+      ],
+      trainerStateJson: JSON.stringify({
+        log_history: [
+          { step: 10, loss: 2.34, eval_loss: 2.38, grad_norm: 1.42, learning_rate: 0.0002 },
+          { step: 20, loss: 1.62, eval_loss: 1.71, grad_norm: 1.11, learning_rate: 0.00018 },
+          { step: 30, loss: 1.18, eval_loss: 1.29, grad_norm: 0.88, learning_rate: 0.00014 },
+          { step: 40, loss: 0.94, eval_loss: 1.05, grad_norm: 0.67, learning_rate: 0.00009 },
+          { step: 50, loss: 0.81, eval_loss: 0.93, grad_norm: 0.54, learning_rate: 0.00004 },
+          { step: 60, loss: 0.74, eval_loss: 0.86, grad_norm: 0.48, learning_rate: 0.00001 },
+        ],
+      }),
+      adapterConfigJson: JSON.stringify({ peft_type: 'LORA', r: 16, lora_alpha: 32 }),
+      artifactManifestJson: JSON.stringify({
+        artifact_files: {
+          'adapter_model.safetensors': { size_bytes: 167772160, sha256: 'a'.repeat(64) },
+        },
+      }),
+    });
+    assert.equal(good.verdict, 'VERIFIED_AUTHENTIC');
+    assert.equal(good.fraudRiskLevel, 'LOW');
+    assert.ok(good.efficiencyScore >= 85);
+    assert.equal(good.auditSealSha256.length, 64);
+
+    // 2. Reject synthetic linear fake loss curve
+    const linearFake = auditTrainingRun({
+      provenance: 'External Deliverable Audit',
+      trainerStateJson: JSON.stringify({
+        log_history: [
+          { step: 10, loss: 2.0, grad_norm: 1.0, learning_rate: 0.0002 },
+          { step: 20, loss: 1.8, grad_norm: 1.0, learning_rate: 0.0002 },
+          { step: 30, loss: 1.6, grad_norm: 1.0, learning_rate: 0.0002 },
+          { step: 40, loss: 1.4, grad_norm: 1.0, learning_rate: 0.0002 },
+          { step: 50, loss: 1.2, grad_norm: 1.0, learning_rate: 0.0002 },
+          { step: 60, loss: 1.0, grad_norm: 1.0, learning_rate: 0.0002 },
+        ],
+      }),
+    });
+    assert.equal(linearFake.verdict, 'REJECTED_SUSPICIOUS_OR_FAKE');
+    assert.ok(linearFake.checks.some((c) => c.id === 'synthetic_linear_curve' && c.status === 'fail'));
+
+    // 3. Reject dummy all-zero .k3l weights binary
+    const dummyK3l = Buffer.alloc(128);
+    dummyK3l.writeUInt32LE(0x004c334b, 0); // K3L_MAGIC ("K3L\0")
+    dummyK3l.writeUInt32LE(1, 4);
+    dummyK3l.writeUInt32LE(8, 8);
+    dummyK3l.writeUInt32LE(2, 12);
+    dummyK3l.writeUInt32LE(4, 16);
+    dummyK3l.writeUInt32LE(64, 20);
+    dummyK3l.writeUInt32LE(64, 24);
+    dummyK3l.writeUInt32LE(32, 28);
+    const dummyRes = auditTrainingRun({
+      provenance: 'External Deliverable Audit',
+      artifactBuffer: dummyK3l,
+    });
+    assert.equal(dummyRes.verdict, 'REJECTED_SUSPICIOUS_OR_FAKE');
+    assert.ok(dummyRes.checks.some((c) => c.id === 'binary_weights' && c.status === 'fail'));
   });
 });
 

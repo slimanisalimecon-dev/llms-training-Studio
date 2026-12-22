@@ -1,9 +1,5 @@
 <div align="center">
 
-<img src="./src/assets/images/unsloth_studio_banner_1797976914899.jpg" alt="Unsloth Cloud Studio Banner" width="100%" />
-
-<br /><br />
-
 <img src="./src/assets/images/unsloth_studio_logo_1797976914268.jpg" alt="Unsloth Cloud Studio Logo" width="96" />
 
 # Unsloth Cloud Studio
@@ -358,7 +354,7 @@ printf '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion
 
 ### MCP Tools, Resources & Prompts Reference
 
-#### 16 Built-in MCP Tools
+#### 17 Built-in MCP Tools
 | Tool | Purpose |
 | :--- | :--- |
 | `search_hf_models` | Search 70+ curated HF models across 19 domains (`music`, `audio`, `image`, `video`, `coding`, `time-series`, `trading`, `popular`, `arabic`, etc.) + optional live HF Hub lookup. |
@@ -376,6 +372,7 @@ printf '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion
 | `query_knowledge_rag` | Run hybrid keyword + trigram retrieval across workspace Research Studio documents with page citations. |
 | `inspect_c_streaming_engine` | Inspect compiled `streaming_moe` C99 QLoRA Training & MoE Inference engine specs (`<= 8 GB CPU RAM`, Small/Medium/Large/2.78T). |
 | `run_c_streaming_training` | Execute real C99 SSD-Streamed QLoRA CPU training verification (`--train-self-test` with AdamW & `VmHWM` check) or compute `<= 8 GB` RAM plans (`--plan`). |
+| `audit_training_integrity` | Verify training integrity & efficiency (anti-fake loss forensics, gradient health, `.k3l`/`.safetensors` non-zero weight check, SHA-256 certificate). |
 | `get_studio_overview` | Retrieve workspace project, dataset, job, model, and deployment counts. |
 
 #### 5 MCP Resources & 4 MCP Prompts
@@ -452,7 +449,8 @@ python3 -m unittest discover -s workers/unsloth-worker -v
 
 # C99 SSD-Streaming inference + QLoRA CPU <= 8 GB RAM training self-tests
 ./workers/c-streaming-moe/streaming_moe --self-test
-./workers/c-streaming-moe/streaming_moe --train-self-test
+./workers/c-streaming-moe/streaming_moe --train-self-test --out-dir /tmp/c99_out
+npm run audit:training -- --trainer-state /tmp/c99_out/trainer_state.json --manifest /tmp/c99_out/artifact_manifest.json --weights /tmp/c99_out/lora_weights.k3l
 
 # Production Vite build
 npm run build

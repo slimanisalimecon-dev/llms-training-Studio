@@ -8,8 +8,9 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { Check, Copy, Trash2, Upload } from 'lucide-react';
+import { AlertTriangle, Check, Copy, Download, ShieldAlert, ShieldCheck, Trash2, Upload } from 'lucide-react';
 import type { JobStatus, TrainingJob } from '../../types';
+import { downloadTextFile } from '../../lib/download';
 
 interface TrainingJobsViewProps {
   jobs: TrainingJob[];
@@ -43,6 +44,44 @@ export const TrainingJobsView: React.FC<TrainingJobsViewProps> = ({
   const [copied, setCopied] = useState(false);
   const [wsConnected, setWsConnected] = useState(false);
   const [lastWsEvent, setLastWsEvent] = useState<string | null>(null);
+  const [auditBusy, setAuditBusy] = useState(false);
+  const [showExternalAudit, setShowExternalAudit] = useState(false);
+  const [extTrainerState, setExtTrainerState] = useState('');
+  const [extManifest, setExtManifest] = useState('');
+  const [extBinaryName, setExtBinaryName] = useState<string | null>(null);
+  const [extBinaryBase64, setExtBinaryBase64] = useState<string | null>(null);
+  const [auditReport, setAuditReport] = useState<{
+    auditId: string;
+    auditedAt: string;
+    verdict: 'VERIFIED_AUTHENTIC' | 'WARNING_LOW_EFFICIENCY' | 'REJECTED_SUSPICIOUS_OR_FAKE';
+    efficiencyScore: number;
+    efficiencyGrade: string;
+    fraudRiskScore: number;
+    fraudRiskLevel: string;
+    summary: string;
+    summaryAr: string;
+    auditSealSha256: string;
+    metricsSummary: {
+      pointsCount: number;
+      initialLoss: number | null;
+      finalLoss: number | null;
+      lossDropPct: number | null;
+      meanGradNorm: number | null;
+    };
+    artifactSummary: {
+      binaryVerified: boolean;
+      binaryFormat: string | null;
+      totalBytes: number;
+    };
+    checks: {
+      id: string;
+      status: 'pass' | 'warn' | 'fail';
+      title: string;
+      titleAr: string;
+      detail: string;
+      detailAr: string;
+    }[];
+  } | null>(null);
 
   useEffect(() => {
     let closed = false;
@@ -124,6 +163,60 @@ export const TrainingJobsView: React.FC<TrainingJobsViewProps> = ({
     onRefresh();
   }
 
+  async function runJobIntegrityAudit(jobId: string) {
+    setAuditBusy(true);
+    try {
+      const res = await fetch(`/api/v1/training/jobs/${jobId}/audit`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({}),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setAuditReport(data.report || null);
+      }
+    } finally {
+      setAuditBusy(false);
+    }
+  }
+
+  function handleBinaryArtifactUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setExtBinaryName(file.name);
+    const reader = new FileReader();
+    reader.onload = () => {
+      const bytes = new Uint8Array(reader.result as ArrayBuffer);
+      let bin = '';
+      const limit = Math.min(bytes.length, 4 * 1024 * 1024);
+      for (let i = 0; i < limit; i++) bin += String.fromCharCode(bytes[i]);
+      setExtBinaryBase64(btoa(bin));
+    };
+    reader.readAsArrayBuffer(file.slice(0, 4 * 1024 * 1024));
+  }
+
+  async function runExternalDeliverableAudit(e: React.FormEvent) {
+    e.preventDefault();
+    setAuditBusy(true);
+    try {
+      const res = await fetch('/api/v1/training/audit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          trainerStateJson: extTrainerState || undefined,
+          artifactManifestJson: extManifest || undefined,
+          artifactBase64: extBinaryBase64 || undefined,
+        }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setAuditReport(data.report || null);
+      }
+    } finally {
+      setAuditBusy(false);
+    }
+  }
+
   return (
     <div className="max-w-7xl mx-auto space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
@@ -135,15 +228,36 @@ export const TrainingJobsView: React.FC<TrainingJobsViewProps> = ({
             Manage exported Colab/Kaggle runs, inspect loss curves, and import real Hugging Face <code>trainer_state.json</code> logs.
           </p>
         </div>
-        {active && (
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
           <button
-            onClick={() => setShowImport((v) => !v)}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium self-start sm:self-auto"
+            type="button"
+            onClick={() => setShowExternalAudit((v) => !v)}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-md border border-slate-300 dark:border-white/[0.12] hover:bg-slate-100 dark:hover:bg-white/[0.05] text-xs font-medium"
           >
-            <Upload className="w-3.5 h-3.5" />
-            <span>Import Real Metrics</span>
+            <ShieldAlert className="w-3.5 h-3.5 text-amber-500" />
+            <span>Audit Deliverable</span>
           </button>
-        )}
+          {active && (
+            <>
+              <button
+                type="button"
+                onClick={() => runJobIntegrityAudit(active.id)}
+                disabled={auditBusy}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-md bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white text-xs font-medium"
+              >
+                <ShieldCheck className="w-3.5 h-3.5" />
+                <span>{auditBusy ? 'Auditing...' : 'Verify Integrity'}</span>
+              </button>
+              <button
+                onClick={() => setShowImport((v) => !v)}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium"
+              >
+                <Upload className="w-3.5 h-3.5" />
+                <span>Import Real Metrics</span>
+              </button>
+            </>
+          )}
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
@@ -345,6 +459,137 @@ export const TrainingJobsView: React.FC<TrainingJobsViewProps> = ({
                   </pre>
                 </div>
               </div>
+
+              {/* Anti-Fraud External Deliverable Audit Form */}
+              {showExternalAudit && (
+                <form
+                  onSubmit={runExternalDeliverableAudit}
+                  className="p-4 rounded-lg bg-white dark:bg-[#12151d] border border-amber-500/40 space-y-3"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h3 className="text-xs font-semibold flex items-center gap-1.5">
+                        <ShieldCheck className="w-4 h-4 text-amber-500" />
+                        <span>Customer Anti-Fraud Deliverable Auditor (trainer_state.json + Weights Binary)</span>
+                      </h3>
+                      <p className="text-[11px] text-slate-500 mt-0.5">
+                        Inspect third-party training logs, SHA-256 manifests, or .k3l / .safetensors adapter binaries to detect frozen weights or fabricated loss curves.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <textarea
+                      rows={4}
+                      value={extTrainerState}
+                      onChange={(e) => setExtTrainerState(e.target.value)}
+                      placeholder='Paste trainer_state.json {"log_history": [...]}'
+                      className="w-full p-2.5 text-xs font-mono rounded bg-slate-50 dark:bg-[#0d1017] border border-slate-200 dark:border-white/[0.08]"
+                    />
+                    <textarea
+                      rows={4}
+                      value={extManifest}
+                      onChange={(e) => setExtManifest(e.target.value)}
+                      placeholder='Optional: Paste artifact_manifest.json {"artifact_files": {...}}'
+                      className="w-full p-2.5 text-xs font-mono rounded bg-slate-50 dark:bg-[#0d1017] border border-slate-200 dark:border-white/[0.08]"
+                    />
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <label className="px-3 py-1.5 text-xs rounded border border-slate-300 dark:border-white/[0.12] cursor-pointer hover:bg-slate-50 dark:hover:bg-white/[0.04]">
+                      <span>{extBinaryName ? `Binary: ${extBinaryName}` : 'Attach .k3l or .safetensors Weights File'}</span>
+                      <input type="file" accept=".k3l,.safetensors,.bin" onChange={handleBinaryArtifactUpload} className="hidden" />
+                    </label>
+                    <button
+                      type="submit"
+                      disabled={auditBusy}
+                      className="px-4 py-1.5 rounded bg-amber-600 hover:bg-amber-500 text-white text-xs font-medium"
+                    >
+                      {auditBusy ? 'Verifying...' : 'Run Anti-Fraud Verification'}
+                    </button>
+                  </div>
+                </form>
+              )}
+
+              {/* Audit Certificate Result */}
+              {auditReport && (
+                <div
+                  className={`p-4 rounded-lg border space-y-3 ${
+                    auditReport.verdict === 'VERIFIED_AUTHENTIC'
+                      ? 'bg-emerald-500/5 border-emerald-500/40'
+                      : auditReport.verdict === 'WARNING_LOW_EFFICIENCY'
+                        ? 'bg-amber-500/5 border-amber-500/40'
+                        : 'bg-rose-500/5 border-rose-500/40'
+                  }`}
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2 text-xs font-semibold">
+                        {auditReport.verdict === 'VERIFIED_AUTHENTIC' ? (
+                          <ShieldCheck className="w-4 h-4 text-emerald-500" />
+                        ) : (
+                          <AlertTriangle
+                            className={`w-4 h-4 ${
+                              auditReport.verdict === 'WARNING_LOW_EFFICIENCY' ? 'text-amber-500' : 'text-rose-500'
+                            }`}
+                          />
+                        )}
+                        <span>Verdict: {auditReport.verdict}</span>
+                        <span className="font-mono px-2 py-0.5 rounded bg-black/20 text-[11px]">
+                          Efficiency {auditReport.efficiencyScore}/100 (Grade {auditReport.efficiencyGrade})
+                        </span>
+                        <span className="font-mono px-2 py-0.5 rounded bg-black/20 text-[11px]">
+                          Fraud Risk: {auditReport.fraudRiskScore}/100 ({auditReport.fraudRiskLevel})
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-600 dark:text-slate-300">{auditReport.summary}</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400" dir="rtl">{auditReport.summaryAr}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        downloadTextFile(
+                          `${auditReport.auditId}_certificate.json`,
+                          JSON.stringify(auditReport, null, 2),
+                          'application/json'
+                        )
+                      }
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-slate-300 dark:border-white/[0.14] text-xs font-medium hover:bg-white/5"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      <span>Download SHA-256 Certificate</span>
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+                    {auditReport.checks.map((chk) => (
+                      <div
+                        key={chk.id}
+                        className="p-2.5 rounded bg-white/60 dark:bg-[#0d1017] border border-slate-200 dark:border-white/[0.06] text-[11px] space-y-0.5"
+                      >
+                        <div className="flex items-center justify-between gap-2 font-semibold">
+                          <span>{chk.title}</span>
+                          <span
+                            className={`uppercase font-mono ${
+                              chk.status === 'pass'
+                                ? 'text-emerald-500'
+                                : chk.status === 'warn'
+                                  ? 'text-amber-500'
+                                  : 'text-rose-500'
+                            }`}
+                          >
+                            {chk.status}
+                          </span>
+                        </div>
+                        <div className="text-slate-600 dark:text-slate-400">{chk.detail}</div>
+                        <div className="text-slate-500" dir="rtl">{chk.detailAr}</div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="text-[10px] font-mono text-slate-500 break-all">
+                    Audit Seal (SHA-256): {auditReport.auditSealSha256}
+                  </div>
+                </div>
+              )}
             </>
           )}
         </div>

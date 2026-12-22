@@ -50,15 +50,9 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ db, lang, onNavigate
 
   return (
     <div className="max-w-7xl mx-auto space-y-6">
-      {/* Branded Hero Banner */}
-      <div className="relative overflow-hidden rounded-xl border border-slate-200 dark:border-white/[0.08] bg-[#0b0d12]">
-        <img
-          src="/src/assets/images/unsloth_studio_banner_1797976914899.jpg"
-          alt="Unsloth Cloud Studio Banner"
-          referrerPolicy="no-referrer"
-          className="absolute inset-0 w-full h-full object-cover opacity-55 pointer-events-none"
-        />
-        <div className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-4 p-5 lg:p-6 bg-gradient-to-r from-[#0b0d12]/90 via-[#0b0d12]/75 to-[#0b0d12]/60">
+      {/* Workspace Header Card */}
+      <div className="rounded-xl border border-slate-200 dark:border-white/[0.08] bg-[#10131a]">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 p-5 lg:p-6">
           <div className="flex items-start gap-4">
             <img
               src="/src/assets/images/unsloth_studio_logo_1797976914268.jpg"

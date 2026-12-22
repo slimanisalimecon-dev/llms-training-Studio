@@ -21,6 +21,7 @@ import {
   runCEnginePlan,
   runCEngineTrainingVerification,
 } from './cEngineRunner.ts';
+import { auditExistingJob, auditTrainingRun } from './trainingAuditor.ts';
 import type { InferenceEngineId, TrainingConfig, UnslothMethod } from '../src/types.ts';
 
 function searchCatalog(query: string, domain?: string) {
@@ -338,6 +339,21 @@ export const MCP_TOOLS: McpToolDefinition[] = [
     inputSchema: {
       type: 'object',
       properties: {},
+    },
+  },
+  {
+    name: 'audit_training_integrity',
+    description:
+      'Audit a workspace TrainingJob or raw trainer_state.json / artifact_manifest.json / .k3l / .safetensors deliverable for genuine learning dynamics, non-zero weights, gradient flow, synthetic linear curve fraud, validation leakage, and compute efficiency, returning a SHA-256 verification certificate.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        jobId: { type: 'string', description: 'Optional existing workspace TrainingJob ID to audit.' },
+        trainerStateJson: { type: 'string', description: 'Raw trainer_state.json content to audit.' },
+        artifactManifestJson: { type: 'string', description: 'Raw artifact_manifest.json content to verify file sizes and SHA-256 hashes.' },
+        adapterConfigJson: { type: 'string', description: 'Raw PEFT adapter_config.json content.' },
+        expectedLoraRank: { type: 'number', description: 'Expected LoRA rank r for verification.' },
+      },
     },
   },
 ];
@@ -815,6 +831,29 @@ async function executeTool(
           latestTrainLoss: j.latestTrainLoss ?? null,
         })),
       });
+    }
+
+    case 'audit_training_integrity': {
+      if (args.jobId) {
+        const db = loadDb();
+        const job = db.jobs.find((j) => j.id === String(args.jobId));
+        if (!job) return wrap({ error: `TrainingJob "${args.jobId}" not found` }, true);
+        return wrap(
+          auditExistingJob(job, {
+            artifactManifestJson: args.artifactManifestJson ? String(args.artifactManifestJson) : undefined,
+            adapterConfigJson: args.adapterConfigJson ? String(args.adapterConfigJson) : undefined,
+          })
+        );
+      }
+      return wrap(
+        auditTrainingRun({
+          provenance: 'External Deliverable Audit',
+          expectedLoraRank: typeof args.expectedLoraRank === 'number' ? args.expectedLoraRank : undefined,
+          trainerStateJson: args.trainerStateJson ? String(args.trainerStateJson) : undefined,
+          artifactManifestJson: args.artifactManifestJson ? String(args.artifactManifestJson) : undefined,
+          adapterConfigJson: args.adapterConfigJson ? String(args.adapterConfigJson) : undefined,
+        })
+      );
     }
 
     default:

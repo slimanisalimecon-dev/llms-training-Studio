@@ -11,6 +11,7 @@ import {
   type LifecycleState,
 } from './stateMachine.ts';
 import { loadDb, saveDb } from './store.ts';
+import { auditExistingJob, auditTrainingRun } from './trainingAuditor.ts';
 import { broadcastTrainingEvent, getConnectedClientsCount } from './wsHub.ts';
 import type { TrainingJob } from '../src/types.ts';
 
@@ -57,6 +58,74 @@ v1Router.get('/training/jobs', (_req: Request, res: Response) => {
       gpu_memory: 'Not available',
     })),
   });
+});
+
+v1Router.get('/training/audits', (_req: Request, res: Response) => {
+  const db = loadDb();
+  const audits = db.jobs.map((job) => ({
+    jobId: job.id,
+    jobName: job.name,
+    method: job.method,
+    provider: job.provider,
+    provenance: job.provenance,
+    report: auditExistingJob(job),
+  }));
+  res.json({
+    totalJobs: audits.length,
+    verifiedCount: audits.filter((a) => a.report.verdict === 'VERIFIED_AUTHENTIC').length,
+    warningCount: audits.filter((a) => a.report.verdict === 'WARNING_LOW_EFFICIENCY').length,
+    rejectedCount: audits.filter((a) => a.report.verdict === 'REJECTED_SUSPICIOUS_OR_FAKE').length,
+    audits,
+  });
+});
+
+v1Router.post('/training/audit', (req: Request, res: Response) => {
+  try {
+    const artifactBase64 = typeof req.body?.artifactBase64 === 'string' ? req.body.artifactBase64 : undefined;
+    const artifactBuffer = artifactBase64 ? Buffer.from(artifactBase64, 'base64') : undefined;
+    const report = auditTrainingRun({
+      jobName: typeof req.body?.jobName === 'string' ? req.body.jobName : undefined,
+      provenance: typeof req.body?.provenance === 'string' ? req.body.provenance : 'External Deliverable Audit',
+      expectedLoraRank: typeof req.body?.expectedLoraRank === 'number' ? req.body.expectedLoraRank : undefined,
+      metrics: Array.isArray(req.body?.metrics) ? req.body.metrics : undefined,
+      trainerStateJson: typeof req.body?.trainerStateJson === 'string' ? req.body.trainerStateJson : undefined,
+      artifactManifestJson:
+        typeof req.body?.artifactManifestJson === 'string' ? req.body.artifactManifestJson : undefined,
+      adapterConfigJson:
+        typeof req.body?.adapterConfigJson === 'string' ? req.body.adapterConfigJson : undefined,
+      artifactBuffer,
+    });
+    res.json({ report });
+  } catch (err) {
+    res.status(400).json({ error: err instanceof Error ? err.message : 'Unable to audit training deliverable.' });
+  }
+});
+
+v1Router.post('/training/jobs/:id/audit', (req: Request, res: Response) => {
+  const db = loadDb();
+  const job = db.jobs.find((j) => j.id === req.params.id);
+  if (!job) {
+    res.status(404).json({ error: 'Training job not found' });
+    return;
+  }
+  const hasCkpt = db.checkpoints.some((c) => c.jobId === job.id);
+  const report = auditExistingJob(job, {
+    hasImportedCheckpoint: hasCkpt,
+    artifactManifestJson:
+      typeof req.body?.artifactManifestJson === 'string' ? req.body.artifactManifestJson : undefined,
+    adapterConfigJson:
+      typeof req.body?.adapterConfigJson === 'string' ? req.body.adapterConfigJson : undefined,
+  });
+  db.auditLogs.unshift({
+    id: `aud-${crypto.randomBytes(4).toString('hex')}`,
+    actor: 'training-auditor',
+    action: `TRAINING_AUDIT_${report.verdict}`,
+    target: `${job.name} (score=${report.efficiencyScore}, risk=${report.fraudRiskScore}, seal=${report.auditSealSha256.slice(0, 12)})`,
+    createdAt: new Date().toISOString(),
+  });
+  db.auditLogs = db.auditLogs.slice(0, 120);
+  saveDb(db);
+  res.json({ jobId: job.id, report });
 });
 
 const createV1JobSchema = z.object({
