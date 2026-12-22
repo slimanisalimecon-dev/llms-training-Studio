@@ -1,0 +1,6 @@
+{
+  "name": "Unsloth Cloud Studio",
+  "description": "Free-first SaaS platform for Unsloth AI model fine-tuning, Colab and Kaggle notebook generation, experiment tracking, multi-agent workflows, and Rust-orchestrated deployment.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

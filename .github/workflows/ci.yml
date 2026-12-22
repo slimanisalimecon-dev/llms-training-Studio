@@ -1,0 +1,69 @@
+name: Unsloth Cloud Studio CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  frontend-and-control-plane:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun run lint
+      - run: bun test tests/control_plane.test.ts
+      - run: bun run build
+
+  python-worker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python3 -m py_compile workers/unsloth-worker/*.py
+      - run: python3 -m unittest discover -s workers/unsloth-worker -v
+
+  rust-backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rust-backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - run: cargo fmt --all -- --check
+      - run: cargo test --workspace
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+
+  postgres-migrations:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: unsloth_studio
+          POSTGRES_USER: studio
+          POSTGRES_PASSWORD: ci_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply all SQL migrations in order
+        env:
+          PGPASSWORD: ci_password
+        run: |
+          for f in rust-backend/migrations/*.sql; do
+            echo "Applying $f"
+            psql -h localhost -U studio -d unsloth_studio -v ON_ERROR_STOP=1 -f "$f"
+          done

@@ -1,0 +1,1347 @@
+# MASTER DEVELOPMENT PROMPT
+# UNSLOTH CLOUD STUDIO
+## Complete Rust-Based Online AI Model Training & Agent Development Platform
+
+---
+
+# 1. PROJECT VISION
+
+Build a complete, modern, scalable, cloud-based AI development platform named:
+
+**UNSLOTH CLOUD STUDIO**
+
+The platform must provide an integrated environment for training, fine-tuning, evaluating, managing, and deploying AI models and autonomous AI agents.
+
+The project is inspired by the capabilities of:
+
+- Unsloth: https://github.com/unslothai/unsloth
+- Hugging Face: https://huggingface.co/
+- Google Colab: https://colab.research.google.com/
+- Kaggle: https://www.kaggle.com/
+- Weights & Biases: https://wandb.ai/
+- MLflow: https://mlflow.org/
+- LangSmith: https://www.langchain.com/langsmith
+- NotebookLM: https://notebooklm.google/
+
+However, create an original product, architecture, interface, and workflow.
+
+## Main Mission
+
+Create a platform that enables users to:
+
+1. Select AI models.
+2. Import datasets.
+3. Train models using Unsloth.
+4. Fine-tune models using LoRA and QLoRA.
+5. Run SFT, DPO, and GRPO workflows supported by Unsloth.
+6. Use free GPU resources when available.
+7. Generate and execute training notebooks.
+8. Import trained models and checkpoints.
+9. Evaluate and compare models.
+10. Create AI agents powered by trained models.
+11. Build multi-agent workflows.
+12. Evaluate agent performance.
+13. Deploy trained models and agents.
+14. Manage all experiments in one online workspace.
+
+**Critical requirement:** Unsloth must be the primary and actual model-training engine from the first working release.
+
+Do not build a generic AI platform and postpone Unsloth integration.
+
+---
+
+# 2. TECHNOLOGY STACK
+
+## 2.1 Backend — Rust
+
+Use Rust as the primary application language.
+
+Technologies:
+
+- Rust stable.
+- Axum.
+- Tokio.
+- Tower.
+- Serde.
+- SQLx.
+- PostgreSQL.
+- Redis.
+- WebSockets.
+- Tonic gRPC where appropriate.
+- Tracing.
+- OpenTelemetry.
+
+Rust responsibilities:
+
+- Authentication.
+- API management.
+- Project management.
+- Model registry.
+- Dataset management.
+- Training orchestration.
+- GPU provider management.
+- Notebook generation.
+- Experiment tracking.
+- Agent orchestration.
+- Deployment management.
+- Security.
+- Real-time monitoring.
+
+## 2.2 Frontend
+
+Use:
+
+- React.
+- TypeScript.
+- Next.js.
+- Tailwind CSS.
+- shadcn/ui.
+- Monaco Editor.
+- React Flow for agent workflows.
+- Recharts for analytics.
+- TanStack Query.
+- Zustand.
+
+Create a premium, responsive developer interface.
+
+## 2.3 AI Training
+
+Use official compatible implementations of:
+
+- Unsloth.
+- PyTorch.
+- Hugging Face Transformers.
+- TRL.
+- PEFT.
+- Accelerate.
+- bitsandbytes.
+- Safetensors.
+- vLLM where supported.
+- llama.cpp where appropriate.
+
+Use isolated Python training workers because the Unsloth training ecosystem depends on Python and PyTorch.
+
+Rust remains the main backend and orchestration language.
+
+Never attempt to reimplement Unsloth or PyTorch from scratch in Rust.
+
+---
+
+# 3. FREE-FIRST INFRASTRUCTURE
+
+The platform must be designed to work without mandatory paid subscriptions in the initial MVP.
+
+Do not require an OpenAI API Key.
+
+Do not require paid GPU credits.
+
+Do not require users to own a local NVIDIA GPU.
+
+## 3.1 Free Compute Providers
+
+Initially support:
+
+### Google Colab
+
+Provide:
+- Generate Unsloth-ready notebooks.
+- Export notebooks in .ipynb format.
+- Open notebooks in Google Colab.
+- Configure model and dataset parameters.
+- Execute training in the user's authorized session.
+- Download training results.
+- Import trained adapters.
+- Import checkpoints.
+- Import logs.
+
+### Kaggle
+
+Provide:
+- Generate Kaggle-compatible training notebooks.
+- Export .ipynb files.
+- Prepare datasets.
+- Configure GPU settings supported by Kaggle.
+- Execute training in the user's authorized session.
+- Import trained models and results.
+
+### Local Training
+
+Provide an optional local execution mode for users who have compatible hardware.
+
+### Important Restrictions
+
+Do not assume Google Colab or Kaggle offer unrestricted third-party remote execution APIs.
+
+Do not bypass authentication, platform restrictions, usage quotas, or GPU allocation policies.
+
+Use supported integrations where available.
+
+Otherwise, use a reliable notebook export/import workflow.
+
+Clearly display:
+- Free GPU availability.
+- Session status.
+- Runtime limitations.
+- Training status.
+- Interrupted sessions.
+- Completed jobs.
+- Imported results.
+
+Never advertise unlimited free GPU access.
+
+## 3.2 Optional Cloud Providers
+
+Create modular adapters for future integration with:
+
+- RunPod.
+- Vast.ai.
+- Lambda Cloud.
+- AWS.
+- Google Cloud.
+- Azure.
+
+Paid providers must remain optional.
+
+The user must be able to operate the initial version without configuring these providers.
+
+---
+
+# 4. UN SLOTH TRAINING CENTER
+
+Create a complete Unsloth Training Studio.
+
+This is the central feature of the platform.
+
+Reference:
+https://github.com/unslothai/unsloth
+
+## 4.1 Model Hub
+
+Allow users to discover and import models.
+
+Integrate Hugging Face Hub.
+
+Features:
+
+- Search models.
+- Filter by architecture.
+- Filter by model family.
+- Filter by parameter count.
+- Filter by quantization.
+- Display model descriptions.
+- Display model licenses.
+- Display model repositories.
+- Display model requirements.
+- Check Unsloth compatibility.
+- Display estimated VRAM requirements.
+- Save favorite models.
+- Import model configurations.
+
+Support compatible model families, including Llama, Qwen, Gemma, Mistral, Phi, and other architectures supported by the installed Unsloth version.
+
+Do not assume every model architecture is supported.
+
+Display compatibility information based on the actual installed training environment.
+
+## 4.2 Training Methods
+
+Implement:
+
+- LoRA.
+- QLoRA.
+- Supervised Fine-Tuning (SFT).
+- Full Fine-Tuning where supported.
+- Continued Pretraining.
+- DPO.
+- ORPO where supported.
+- GRPO.
+- Reinforcement Learning workflows supported by Unsloth.
+
+Each method must have a dedicated configuration panel.
+
+## 4.3 Training Configuration
+
+Allow users to configure:
+
+- Base Model.
+- Training Dataset.
+- Validation Dataset.
+- Training Method.
+- Learning Rate.
+- Batch Size.
+- Gradient Accumulation.
+- Epochs.
+- Maximum Sequence Length.
+- Optimizer.
+- Scheduler.
+- LoRA Rank.
+- LoRA Alpha.
+- LoRA Dropout.
+- Weight Decay.
+- Warmup Steps.
+- Random Seed.
+- Precision.
+- Checkpoint Frequency.
+- Evaluation Frequency.
+- Gradient Checkpointing.
+- Maximum Training Steps.
+
+Automatically recommend configurations according to model architecture, available VRAM, and selected training backend.
+
+Validate configurations before starting training.
+
+## 4.4 Training Templates
+
+Provide ready-to-use templates:
+
+- General Chatbot Fine-Tuning.
+- Instruction Following.
+- Coding Assistant.
+- Academic Assistant.
+- Financial Assistant.
+- Economics Research Assistant.
+- Arabic Language Model Fine-Tuning.
+- French Language Model Fine-Tuning.
+- English Language Model Fine-Tuning.
+- Multilingual Assistant.
+- Domain-Specific Assistant.
+
+Users must be able to customize every template.
+
+---
+
+# 5. DATASET STUDIO
+
+Create a professional data preparation environment.
+
+## 5.1 Supported Formats
+
+- CSV.
+- JSON.
+- JSONL.
+- TXT.
+- Parquet.
+- PDF.
+- DOCX.
+- XLSX.
+- Supported image datasets.
+- Supported audio datasets.
+
+## 5.2 Dataset Operations
+
+Implement:
+
+- Dataset upload.
+- Dataset preview.
+- Dataset validation.
+- Data cleaning.
+- Duplicate detection.
+- Missing-value detection.
+- Data normalization.
+- Dataset filtering.
+- Dataset merging.
+- Dataset splitting.
+- Train/validation/test splitting.
+- Tokenization.
+- Chat template selection.
+- Instruction formatting.
+- Conversation formatting.
+- Preference dataset formatting.
+
+## 5.3 Dataset Import
+
+Integrate:
+
+- Hugging Face Datasets.
+- User-uploaded files.
+- Supported public dataset repositories.
+- Cloud storage where configured.
+
+Provide a visual dataset editor.
+
+## 5.4 Dataset Builder
+
+Create templates for:
+
+- Instruction/Response.
+- Chat Conversations.
+- Question/Answer.
+- System/User/Assistant.
+- Preference Pairs.
+- Tool Calling.
+- Agent Trajectories.
+
+Display dataset statistics and validation errors.
+
+---
+
+# 6. NOTEBOOK GENERATOR
+
+This is essential for the free-first architecture.
+
+Create a notebook generation engine.
+
+Allow users to generate complete training notebooks automatically.
+
+Supported output:
+
+- Google Colab .ipynb.
+- Kaggle .ipynb.
+- Python training scripts.
+- Training configuration JSON.
+- Dataset preparation scripts.
+
+Generated notebooks must include:
+
+1. Environment preparation.
+2. Dependency installation.
+3. GPU detection.
+4. GPU memory inspection.
+5. Model loading using Unsloth.
+6. Dataset loading.
+7. Dataset formatting.
+8. Training configuration.
+9. Training execution.
+10. Evaluation.
+11. Checkpoint saving.
+12. Model export.
+13. Download instructions.
+
+Support user customization before notebook generation.
+
+The notebook must contain executable code, not pseudocode.
+
+Maintain version-compatible Unsloth templates.
+
+Validate generated notebook syntax and configuration.
+
+Provide:
+- Open in Colab.
+- Download notebook.
+- Download training script.
+- Export configuration.
+- Import results.
+
+Do not claim that the Rust platform controls a Colab or Kaggle runtime unless a legitimate supported integration actually exists.
+
+---
+
+# 7. TRAINING EXECUTION MANAGER
+
+Create a unified training job management system.
+
+Each training job must have:
+
+- Unique Job ID.
+- Project ID.
+- Model ID.
+- Dataset ID.
+- Training method.
+- Configuration.
+- Compute provider.
+- Runtime status.
+- Training logs.
+- Metrics.
+- Checkpoints.
+- Start time.
+- Completion time.
+- Error information.
+
+Statuses:
+
+- Draft.
+- Configured.
+- Waiting.
+- Preparing.
+- Running.
+- Paused.
+- Completed.
+- Failed.
+- Cancelled.
+- Interrupted.
+
+Support training lifecycle management.
+
+Implement:
+- Job creation.
+- Job scheduling.
+- Job cancellation.
+- Retry.
+- Checkpoint recovery.
+- Training history.
+- Resource cleanup.
+
+For notebook-based jobs, distinguish between generated, exported, externally running, and imported-result states.
+
+---
+
+# 8. LIVE TRAINING DASHBOARD
+
+Create a real-time training monitoring interface.
+
+Display:
+
+- Training Loss.
+- Validation Loss.
+- Learning Rate.
+- Epoch.
+- Global Step.
+- Total Steps.
+- Tokens Per Second.
+- GPU Utilization.
+- VRAM Usage.
+- CPU Usage.
+- RAM Usage.
+- Training Duration.
+- Estimated Remaining Time.
+
+Include:
+
+- Interactive training charts.
+- GPU monitoring.
+- Training logs.
+- Error logs.
+- Checkpoint history.
+- Job timeline.
+- Experiment information.
+
+Use WebSockets for actual worker telemetry.
+
+When using external notebook sessions, display only metrics imported from actual notebook execution or available through a supported integration.
+
+Never fabricate metrics.
+
+---
+
+# 9. MODEL CHECKPOINT MANAGER
+
+Implement a dedicated checkpoint management system.
+
+Features:
+
+- Save checkpoints.
+- List checkpoints.
+- Compare checkpoints.
+- Import checkpoints.
+- Export checkpoints.
+- Resume training from supported checkpoints.
+- Delete checkpoints.
+- Checkpoint metadata.
+- Storage usage.
+- Version history.
+
+Support cloud object storage and local storage.
+
+Use S3-compatible storage when available.
+
+Allow users to download model artifacts.
+
+---
+
+# 10. MODEL EVALUATION LAB
+
+Create a complete evaluation environment.
+
+Allow users to compare:
+
+- Original model.
+- Fine-tuned model.
+- Different fine-tuning configurations.
+- Different checkpoints.
+- Different datasets.
+
+Metrics:
+
+- Accuracy.
+- Precision.
+- Recall.
+- F1 Score.
+- Perplexity.
+- BLEU where appropriate.
+- ROUGE where appropriate.
+- Task-specific metrics.
+- Response latency.
+- Throughput.
+
+Include:
+
+- Prompt testing.
+- Batch evaluation.
+- Dataset-based evaluation.
+- Response comparison.
+- Evaluation reports.
+- Experiment comparison.
+
+Do not use inappropriate metrics for tasks where they do not apply.
+
+---
+
+# 11. MODEL EXPORT AND MODEL HUB
+
+Support exporting models and adapters.
+
+Formats:
+
+- LoRA adapters.
+- Safetensors.
+- Merged models where supported.
+- GGUF where supported by the relevant Unsloth export workflow.
+- Hugging Face repositories.
+
+Features:
+
+- Download model.
+- Export adapter.
+- Export configuration.
+- Publish to Hugging Face.
+- Model versioning.
+- Model metadata.
+- Model descriptions.
+- License information.
+- Model privacy settings.
+
+Publishing must require explicit user authorization.
+
+---
+
+# 12. AGENT STUDIO
+
+Create an integrated environment for building and managing AI agents.
+
+Agent Studio must use models trained in the Unsloth Training Center or compatible external models.
+
+## 12.1 Agent Builder
+
+Allow users to create agents with:
+
+- Agent Name.
+- Description.
+- System Prompt.
+- Role.
+- Objectives.
+- Base Model.
+- Fine-Tuned Model.
+- Tools.
+- Knowledge Sources.
+- Memory.
+- Permissions.
+- Execution Settings.
+
+## 12.2 Agent Templates
+
+Provide:
+
+- Research Agent.
+- Coding Agent.
+- Data Analysis Agent.
+- Economics Agent.
+- Financial Analysis Agent.
+- Marketing Agent.
+- Academic Assistant.
+- Document Analysis Agent.
+- Customer Support Agent.
+- Web Research Agent.
+- Autonomous Workflow Agent.
+
+## 12.3 Agent Capabilities
+
+Implement:
+
+- Tool Calling.
+- Function Calling.
+- MCP integration.
+- RAG.
+- Knowledge retrieval.
+- Persistent memory.
+- Conversation history.
+- Task planning.
+- Tool execution.
+- Human approval.
+- Agent evaluation.
+
+Clearly distinguish model fine-tuning from prompt optimization, RAG indexing, and memory updates.
+
+## 12.4 Agent Improvement
+
+Allow users to improve agents through:
+
+- Instruction datasets.
+- Tool-calling datasets.
+- Agent execution trajectories.
+- Supervised fine-tuning.
+- Preference optimization.
+- Evaluation-driven improvement.
+
+Where appropriate, generate compatible datasets for Unsloth training.
+
+Do not claim that an agent has been trained merely because its system prompt or memory has changed.
+
+---
+
+# 13. MULTI-AGENT WORKFLOW BUILDER
+
+Create a visual workflow editor.
+
+Use React Flow.
+
+Allow users to connect agents through a visual node interface.
+
+Example:
+
+Research Agent
+    ↓
+Data Collection Agent
+    ↓
+Data Analysis Agent
+    ↓
+Report Generation Agent
+    ↓
+Quality Control Agent
+
+Features:
+
+- Drag and drop.
+- Visual connections.
+- Conditional branches.
+- Parallel execution.
+- Shared knowledge.
+- Task delegation.
+- Agent communication.
+- Workflow execution.
+- Execution logs.
+- Retry mechanisms.
+- Human approval.
+- Performance monitoring.
+
+Support reusable workflow templates.
+
+---
+
+# 14. REINFORCEMENT LEARNING LAB
+
+Create an advanced training environment.
+
+Integrate supported Unsloth workflows for:
+
+- GRPO.
+- PPO where supported by the selected compatible backend.
+- DPO.
+- Reward-based optimization.
+- Preference optimization.
+
+Features:
+
+- Reward function configuration.
+- Dataset preparation.
+- Training configuration.
+- Reward metrics.
+- Evaluation.
+- Experiment comparison.
+- Checkpoint management.
+
+Allow custom reward functions in isolated, resource-limited environments.
+
+Do not expose the main Rust backend to arbitrary user code execution.
+
+---
+
+# 15. KNOWLEDGE STUDIO
+
+Create a workspace for preparing knowledge sources for agents.
+
+Features:
+
+- PDF upload.
+- DOCX upload.
+- TXT upload.
+- Web page ingestion where permitted.
+- CSV ingestion.
+- Document indexing.
+- Text extraction.
+- Chunking.
+- Embeddings.
+- Vector search.
+- Retrieval testing.
+- Source management.
+
+Use pluggable embedding backends.
+
+Provide local or open-source embedding models as an option without mandatory paid APIs.
+
+Allow users to connect knowledge sources to agents.
+
+Display source citations in agent responses where supported.
+
+---
+
+# 16. AI ASSISTANT
+
+Include an optional built-in development assistant.
+
+Its purpose is to help users:
+
+- Select compatible models.
+- Prepare datasets.
+- Configure training.
+- Understand errors.
+- Generate training configurations.
+- Explain training metrics.
+- Recommend compatible settings.
+- Build agent instructions.
+- Generate evaluation datasets.
+
+Do not make this assistant dependent on OpenAI.
+
+Support configurable providers:
+
+- Local open-source LLM.
+- User-provided API keys.
+- Compatible OpenAI-style endpoints.
+- Optional external AI providers.
+
+The core Unsloth training functionality must work without the assistant or any paid LLM API.
+
+---
+
+# 17. CLOUD WORKSPACE
+
+Create a personal workspace for every user.
+
+Organize:
+
+- Projects.
+- Models.
+- Datasets.
+- Training Jobs.
+- Notebooks.
+- Experiments.
+- Checkpoints.
+- Agents.
+- Workflows.
+- Evaluation Reports.
+- Deployments.
+
+Features:
+
+- Project creation.
+- Project duplication.
+- Project archiving.
+- Import.
+- Export.
+- Storage management.
+- Search.
+- Tags.
+- Version history.
+
+---
+
+# 18. MODEL DEPLOYMENT STUDIO
+
+Allow users to deploy compatible trained models.
+
+Deployment options:
+
+- Local inference.
+- User-managed GPU servers.
+- Configured cloud inference services.
+- Compatible OpenAI-style endpoints.
+- Supported inference containers.
+
+Integrate:
+
+- vLLM.
+- llama.cpp.
+- Transformers inference.
+
+Only expose options compatible with the model architecture and exported format.
+
+Features:
+
+- API endpoint management.
+- API key generation.
+- Rate limiting.
+- Request logs.
+- Usage metrics.
+- Latency monitoring.
+- Model version selection.
+- Deployment status.
+
+Paid cloud deployment must be optional.
+
+---
+
+# 19. USER INTERFACE DESIGN
+
+Create an original, premium SaaS interface.
+
+Design references:
+
+- Linear.
+- Vercel.
+- Hugging Face.
+- Weights & Biases.
+- Google Colab.
+- Modern AI developer tools.
+
+## Main Navigation
+
+1. Overview.
+2. Model Hub.
+3. Unsloth Training.
+4. Dataset Studio.
+5. Notebook Generator.
+6. Training Jobs.
+7. Experiments.
+8. Model Evaluation.
+9. Checkpoints.
+10. My Models.
+11. Agent Studio.
+12. Multi-Agent Lab.
+13. Reinforcement Learning.
+14. Knowledge Studio.
+15. Model Deployment.
+16. GPU Resources.
+17. API Connections.
+18. Settings.
+
+## Design Requirements
+
+- Professional dark theme.
+- Optional light theme.
+- Responsive design.
+- Modern sidebar.
+- Top navigation.
+- Project selector.
+- Search functionality.
+- Notifications.
+- Interactive tables.
+- Advanced filters.
+- Progress indicators.
+- Training charts.
+- Code editor.
+- Terminal.
+- GPU monitoring panels.
+- Model cards.
+- Dataset cards.
+- Agent workflow canvas.
+
+Avoid excessive animations.
+
+Prioritize usability, clarity, accessibility, and performance.
+
+---
+
+# 20. API KEYS AND CONNECTION MANAGEMENT
+
+Create a dedicated API Connections page.
+
+Support optional connections:
+
+- Hugging Face.
+- Google Cloud.
+- RunPod.
+- Vast.ai.
+- Lambda Cloud.
+- OpenAI-compatible providers.
+- S3-compatible storage.
+
+Requirements:
+
+- Users can add their own credentials.
+- Validate credentials where the provider offers validation APIs.
+- Encrypt secrets at rest.
+- Never expose secrets in frontend responses.
+- Allow credential revocation.
+- Allow provider disconnection.
+- Display connection status.
+
+The initial free-first MVP must not require any paid API keys.
+
+Hugging Face authentication should be optional for public repositories and required only for operations that need authenticated access.
+
+---
+
+# 21. DATABASE DESIGN
+
+Use PostgreSQL.
+
+Create tables for:
+
+- users
+- organizations
+- projects
+- models
+- model_versions
+- model_repositories
+- datasets
+- dataset_versions
+- notebooks
+- training_jobs
+- training_configs
+- training_metrics
+- checkpoints
+- experiments
+- evaluations
+- agents
+- agent_tools
+- agent_memory
+- workflows
+- workflow_executions
+- knowledge_sources
+- deployments
+- api_connections
+- storage_objects
+- usage_records
+- notifications
+- audit_logs
+
+Use migrations.
+
+Add indexes and foreign key constraints.
+
+Implement secure multi-user data isolation.
+
+---
+
+# 22. RUST MONOREPO STRUCTURE
+
+Use a modular workspace architecture.
+
+```text
+unsloth-cloud-studio/
+│
+├── Cargo.toml
+│
+├── apps/
+│   ├── api-server/
+│   ├── scheduler/
+│   ├── worker-manager/
+│   └── web/
+│
+├── crates/
+│   ├── auth/
+│   ├── database/
+│   ├── users/
+│   ├── projects/
+│   ├── model-registry/
+│   ├── huggingface-client/
+│   ├── dataset-engine/
+│   ├── notebook-generator/
+│   ├── training-orchestrator/
+│   ├── training-templates/
+│   ├── gpu-manager/
+│   ├── cloud-adapters/
+│   ├── checkpoint-manager/
+│   ├── experiment-tracker/
+│   ├── evaluation-engine/
+│   ├── agent-engine/
+│   ├── multi-agent-engine/
+│   ├── knowledge-engine/
+│   ├── deployment-engine/
+│   ├── storage/
+│   ├── secrets-manager/
+│   └── telemetry/
+│
+├── workers/
+│   └── unsloth-worker/
+│       ├── Dockerfile
+│       ├── requirements.txt
+│       ├── train.py
+│       ├── evaluate.py
+│       ├── export.py
+│       ├── notebook_runner.py
+│       └── templates/
+│
+├── frontend/
+│   ├── app/
+│   ├── components/
+│   ├── features/
+│   ├── hooks/
+│   ├── lib/
+│   └── styles/
+│
+├── notebooks/
+│   ├── colab/
+│   └── kaggle/
+│
+├── migrations/
+├── infrastructure/
+│   ├── docker/
+│   ├── kubernetes/
+│   └── terraform/
+│
+├── docs/
+├── scripts/
+├── tests/
+└── README.md
+```
+
+---
+
+# 23. SECURITY
+
+Implement:
+
+- Authentication.
+- Authorization.
+- Role-Based Access Control.
+- Secure sessions.
+- Encrypted API credentials.
+- Password hashing.
+- CSRF protection where applicable.
+- Rate limiting.
+- Input validation.
+- File validation.
+- Secure uploads.
+- Isolated training environments.
+- Resource quotas.
+- Audit logging.
+- Database backups.
+- Error handling.
+
+Never execute arbitrary user-provided Python code inside the main Rust API server.
+
+Run user workloads only in appropriately isolated environments.
+
+Use short-lived credentials when supported.
+
+---
+
+# 24. DEVELOPMENT ROADMAP
+
+Build the project in independent, testable phases.
+
+## Phase 1 — Platform Foundation
+
+- Rust workspace.
+- API server.
+- Frontend.
+- Database.
+- Authentication.
+- Project management.
+- Dashboard.
+- File uploads.
+
+## Phase 2 — Unsloth Core
+
+- Official Unsloth worker.
+- Hugging Face model discovery.
+- Dataset manager.
+- Training configuration.
+- LoRA.
+- QLoRA.
+- SFT.
+- Training notebook generation.
+
+## Phase 3 — Free Online Training
+
+- Google Colab notebook export.
+- Kaggle notebook export.
+- Training templates.
+- External execution status.
+- Result import.
+- Model artifact storage.
+- Checkpoint management.
+
+## Phase 4 — Training Management
+
+- Training history.
+- Metrics.
+- Evaluation.
+- Experiment tracking.
+- Model export.
+- Model comparison.
+
+## Phase 5 — Advanced Unsloth
+
+- DPO.
+- GRPO.
+- Supported reinforcement learning workflows.
+- Advanced evaluation.
+- More training configurations.
+
+## Phase 6 — Agent Studio
+
+- Agent builder.
+- Model integration.
+- Tools.
+- MCP.
+- RAG.
+- Agent memory.
+- Agent evaluation.
+
+## Phase 7 — Multi-Agent Systems
+
+- Workflow builder.
+- Agent communication.
+- Task delegation.
+- Execution tracing.
+- Workflow templates.
+
+## Phase 8 — Deployment and Cloud
+
+- Inference services.
+- Cloud GPU adapters.
+- API endpoints.
+- Deployment monitoring.
+- Usage tracking.
+
+---
+
+# 25. TESTING REQUIREMENTS
+
+Implement:
+
+- Rust unit tests.
+- API integration tests.
+- Database tests.
+- Authentication tests.
+- Dataset validation tests.
+- Notebook generation tests.
+- Unsloth worker tests.
+- Model compatibility tests.
+- Training configuration tests.
+- Agent execution tests.
+- Security tests.
+
+Create a test mode that validates training configurations without allocating a GPU.
+
+Create a real end-to-end test using an available authorized GPU runtime.
+
+Never report simulated training as successful real training.
+
+---
+
+# 26. FIRST END-TO-END DEMONSTRATION
+
+The initial release must successfully demonstrate:
+
+1. Register a user.
+2. Create a project.
+3. Open the Model Hub.
+4. Select a compatible Hugging Face model.
+5. Upload a JSONL dataset.
+6. Preview the dataset.
+7. Select QLoRA.
+8. Configure LoRA parameters.
+9. Select Google Colab or Kaggle.
+10. Generate a complete Unsloth notebook.
+11. Open or download the notebook.
+12. Execute real training in an authorized GPU session.
+13. Save model checkpoints.
+14. Export the trained adapter.
+15. Import the adapter into the platform.
+16. Test inference.
+17. Evaluate the model.
+18. Save the experiment.
+19. Create an AI agent using the trained model.
+
+The initial demonstration must work without an OpenAI API Key or paid GPU subscription.
+
+GPU availability remains subject to external provider quotas and policies.
+
+---
+
+# 27. IMPLEMENTATION INSTRUCTIONS FOR THE CODING AGENT
+
+You must behave as a senior software architect and full-stack engineering team.
+
+Do not merely describe the architecture.
+
+Build the actual application.
+
+Follow these rules:
+
+1. Inspect the official Unsloth repository and documentation before implementing the training worker.
+2. Verify current Unsloth installation and model compatibility.
+3. Build the Rust backend first.
+4. Build the frontend using real backend APIs.
+5. Implement the actual Unsloth training integration.
+6. Implement notebook generation.
+7. Implement dataset management.
+8. Implement real model artifact import and export.
+9. Use real database persistence.
+10. Implement authentication and secure secrets management.
+11. Add tests for each important module.
+12. Document all environment variables.
+13. Provide Docker development configuration.
+14. Provide a reproducible installation procedure.
+15. Keep the project runnable after every development phase.
+16. Do not leave core features as non-functional buttons.
+17. Do not use fake metrics, fake GPU information, fake models, or simulated training results.
+18. If an external provider requires credentials, clearly document the requirement.
+19. If an integration is unavailable, implement the notebook export/import fallback.
+20. Never claim a feature is complete until its workflow has been tested.
+
+Use stable dependencies and compatible versions.
+
+Do not install every possible dependency without checking compatibility.
+
+---
+
+# 28. REQUIRED DELIVERABLES
+
+Produce:
+
+- Complete Rust source code.
+- Complete frontend source code.
+- Unsloth worker implementation.
+- Notebook generation system.
+- Database schema.
+- Database migrations.
+- Dockerfiles.
+- Docker Compose configuration.
+- API documentation.
+- Unit tests.
+- Integration tests.
+- Example datasets.
+- Example training notebooks.
+- Example training configurations.
+- Installation instructions.
+- Deployment instructions.
+- Security documentation.
+- Troubleshooting guide.
+
+Include a `.env.example` file.
+
+Do not include real API keys or credentials.
+
+---
+
+# 29. FINAL PRODUCT DEFINITION
+
+The final product must be a complete AI development ecosystem.
+
+It must combine:
+
+UNSLOTH TRAINING
++
+ONLINE FREE-FIRST GPU ACCESS
++
+DATASET MANAGEMENT
++
+NOTEBOOK GENERATION
++
+MODEL EVALUATION
++
+MODEL REGISTRY
++
+AGENT STUDIO
++
+MULTI-AGENT WORKFLOWS
++
+MODEL DEPLOYMENT
+
+The application must be built around Unsloth first.
+
+Rust must manage the complete platform.
+
+The initial version must provide a genuinely usable free-first training workflow through authorized Colab and Kaggle notebook execution.
+
+Advanced cloud GPU integrations must be modular and optional.
+
+**Build a real product, not a prototype, not a landing page, and not a collection of static dashboards.**
+
+Start by creating the monorepo, defining the database schema, implementing the Rust API, and delivering the first working Unsloth QLoRA training workflow.
+
+Prioritize working functionality, maintainable architecture, security, reproducibility, and a professional user experience.
