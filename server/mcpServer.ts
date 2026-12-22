@@ -9,6 +9,18 @@ import { validateWorkflowGraph } from './workflowEngine.ts';
 import { BUILTIN_SKILLS, BUILTIN_MARKETPLACE_AGENTS } from './marketplaceCatalog.ts';
 import { checkModelHostingCompatibility } from './hostingEngine.ts';
 import { hybridRetrieve } from './documentEngine.ts';
+import {
+  convertDatasetForTraining,
+  importColabOrKaggleResults,
+  prepareColabOrKaggleBundle,
+  type SourceFileFormat,
+  type TrainingTargetFormat,
+} from './colabKaggleBridge.ts';
+import {
+  getCEnginePaths,
+  runCEnginePlan,
+  runCEngineTrainingVerification,
+} from './cEngineRunner.ts';
 import type { InferenceEngineId, TrainingConfig, UnslothMethod } from '../src/types.ts';
 
 function searchCatalog(query: string, domain?: string) {
@@ -207,16 +219,122 @@ export const MCP_TOOLS: McpToolDefinition[] = [
   {
     name: 'inspect_c_streaming_engine',
     description:
-      'Inspect the zero-dependency C99 SSD-Streaming MoE runtime (kimi-k3-in-c architecture: mmap/pread expert streaming for running trillion-parameter MoE models on ~8.24GB CPU RAM without GPU).',
+      'Inspect the zero-dependency C99 SSD-Streaming QLoRA Training & MoE Inference engine (CPU-only under <= 8 GB RAM for Small 1B-3B, Medium 7B-32B, Large 70B, and Trillion MoE 2.78T models).',
     inputSchema: {
       type: 'object',
       properties: {},
     },
   },
   {
+    name: 'run_c_streaming_training',
+    description:
+      'Execute the compiled C99 binary for real SSD-Streamed QLoRA CPU training verification (--train-self-test with AdamW + Activation Checkpointing + OS Peak RSS <= 8 GB check) or compute a <= 8 GB CPU RAM allocation plan (--plan) for 3B/8B/70B/2.78T models.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        action: { type: 'string', enum: ['train_verify', 'plan'], description: 'Run QLoRA training verification or compute <= 8 GB RAM plan (default train_verify).' },
+        steps: { type: 'number', description: 'Training steps for train_verify (default 25).' },
+        loraRank: { type: 'number', description: 'LoRA rank r (default 8).' },
+        learningRate: { type: 'number', description: 'AdamW learning rate (default 0.05).' },
+        ramBudgetMb: { type: 'number', description: 'CPU RAM cap in MB (max 8192 = 8 GB).' },
+        saveToWorkspace: { type: 'boolean', description: 'Save completed C99 training run & .k3l artifact into Unsloth Cloud Studio Jobs/Models.' },
+        paramsBillion: { type: 'number', description: 'Model parameters in billions for action=plan (e.g. 3, 8, 70, 2780).' },
+        layers: { type: 'number', description: 'Transformer layers for action=plan.' },
+        dim: { type: 'number', description: 'Hidden dimension for action=plan.' },
+        hiddenDim: { type: 'number', description: 'FFN intermediate dimension for action=plan.' },
+        experts: { type: 'number', description: 'Total MoE experts (1 for dense, 384 for Kimi K3).' },
+        topK: { type: 'number', description: 'Active experts per token (1 for dense, 8 for Kimi K3).' },
+      },
+    },
+  },
+  {
     name: 'get_studio_overview',
     description:
       'Inspect current Unsloth Cloud Studio workspace counts (projects, datasets, training jobs, registered models, deployments, workflows, and author/version metadata).',
+    inputSchema: {
+      type: 'object',
+      properties: {},
+    },
+  },
+  {
+    name: 'convert_dataset_for_training',
+    description:
+      'Convert CSV, JSON, JSONL, TXT, Markdown, ShareGPT, Alpaca, or DPO files into validated Unsloth training JSONL and optionally save to the studio workspace.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        rawContent: { type: 'string', description: 'Raw file text (CSV, JSON, JSONL, TXT, or Markdown).' },
+        datasetId: { type: 'string', description: 'Existing workspace dataset ID to convert if rawContent is omitted.' },
+        sourceFormat: { type: 'string', enum: ['auto', 'csv', 'json', 'jsonl', 'txt', 'markdown'], description: 'Source file format (default auto).' },
+        targetFormat: { type: 'string', enum: ['alpaca', 'chatml', 'sharegpt', 'dpo'], description: 'Target Unsloth training schema (default alpaca).' },
+        datasetName: { type: 'string', description: 'Name for the converted dataset.' },
+        saveToWorkspace: { type: 'boolean', description: 'Save converted dataset into Unsloth Cloud Studio Datasets (default true).' },
+      },
+    },
+  },
+  {
+    name: 'prepare_colab_bundle',
+    description:
+      'Connect a dataset + Hugging Face model into an executable Google Colab .ipynb notebook with Google Drive helper, automatic Sync-Back cell, and linked tracked TrainingJob.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        baseModelId: { type: 'string', description: 'Hugging Face model ID (e.g. unsloth/Qwen3-8B-unsloth-bnb-4bit).' },
+        datasetId: { type: 'string', description: 'Workspace dataset ID.' },
+        rawContent: { type: 'string', description: 'Optional inline raw CSV/JSON/JSONL/TXT training data to auto-convert and embed.' },
+        targetFormat: { type: 'string', enum: ['alpaca', 'chatml', 'sharegpt', 'dpo'] },
+        method: { type: 'string', enum: ['QLoRA', 'LoRA', 'SFT', 'DPO', 'ORPO', 'GRPO'] },
+        loraRank: { type: 'number', description: 'LoRA rank (default 16).' },
+        maxSeqLength: { type: 'number', description: 'Sequence length (default 2048).' },
+        epochs: { type: 'number', description: 'Training epochs (default 1).' },
+        studioBaseUrl: { type: 'string', description: 'Public/local Unsloth Cloud Studio URL for HTTP sync-back (default http://localhost:3000).' },
+      },
+      required: ['baseModelId'],
+    },
+  },
+  {
+    name: 'prepare_kaggle_bundle',
+    description:
+      'Connect a dataset + Hugging Face model into a Kaggle GPU .ipynb notebook, kernel-metadata.json (for kaggle kernels push), automatic Sync-Back cell, and linked TrainingJob.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        baseModelId: { type: 'string', description: 'Hugging Face model ID.' },
+        datasetId: { type: 'string', description: 'Workspace dataset ID.' },
+        rawContent: { type: 'string', description: 'Optional inline raw CSV/JSON/JSONL/TXT training data to auto-convert and embed.' },
+        targetFormat: { type: 'string', enum: ['alpaca', 'chatml', 'sharegpt', 'dpo'] },
+        method: { type: 'string', enum: ['QLoRA', 'LoRA', 'SFT', 'DPO', 'ORPO', 'GRPO'] },
+        kaggleUsername: { type: 'string', description: 'Kaggle username for kernel-metadata.json slug.' },
+        kaggleKernelSlug: { type: 'string', description: 'Kaggle kernel slug.' },
+        loraRank: { type: 'number' },
+        maxSeqLength: { type: 'number' },
+        epochs: { type: 'number' },
+        studioBaseUrl: { type: 'string', description: 'Studio URL for post-training sync-back (default http://localhost:3000).' },
+      },
+      required: ['baseModelId'],
+    },
+  },
+  {
+    name: 'import_colab_kaggle_results',
+    description:
+      'Return post-training outputs from Google Colab or Kaggle (trainer_state.json, training logs, artifact_manifest.json, or adapter_config.json) back into Unsloth Cloud Studio Jobs, Checkpoints, Experiments, and Model Registry.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        jobId: { type: 'string', description: 'Linked TrainingJob ID returned by prepare_colab_bundle or prepare_kaggle_bundle.' },
+        platform: { type: 'string', enum: ['google-colab', 'kaggle'], description: 'Source training platform.' },
+        trainerStateJson: { type: 'string', description: 'Raw JSON string from outputs/trainer_state.json.' },
+        rawLogs: { type: 'string', description: 'Raw training stdout/loss logs if trainer_state.json is unavailable.' },
+        artifactManifestJson: { type: 'string', description: 'Raw JSON string from outputs/artifact_manifest.json.' },
+        adapterConfigJson: { type: 'string', description: 'Raw JSON string from outputs/lora_adapter/adapter_config.json.' },
+        modelName: { type: 'string', description: 'Optional custom model name in Model Registry.' },
+      },
+    },
+  },
+  {
+    name: 'get_colab_kaggle_bridge_status',
+    description:
+      'Inspect Colab & Kaggle MCP Bridge jobs, exported notebooks, Kaggle CLI readiness, and HTTP sync-back webhook endpoint.',
     inputSchema: {
       type: 'object',
       properties: {},
@@ -249,6 +367,12 @@ export const MCP_RESOURCES = [
     description: 'Live workspace summary, C99 SSD-Streaming MoE availability, and platform metadata.',
     mimeType: 'application/json',
   },
+  {
+    uri: 'unsloth://bridge/colab-kaggle',
+    name: 'Google Colab & Kaggle MCP Bridge Status',
+    description: 'Active Colab/Kaggle bridge jobs, converted datasets, and sync-back endpoint.',
+    mimeType: 'application/json',
+  },
 ];
 
 export const MCP_PROMPTS = [
@@ -272,6 +396,14 @@ export const MCP_PROMPTS = [
     description: 'Generate a production Linux deployment checklist for vLLM, llama.cpp, or C99 SSD-Streaming MoE.',
     arguments: [
       { name: 'engine', description: 'Serving engine (vllm, llama.cpp, ollama, kimi-k3-in-c).', required: true },
+    ],
+  },
+  {
+    name: 'colab_kaggle_roundtrip',
+    description: 'End-to-end guide to convert datasets, train on Google Colab or Kaggle, and sync results back to Unsloth Cloud Studio.',
+    arguments: [
+      { name: 'platform', description: 'google-colab or kaggle', required: true },
+      { name: 'baseModelId', description: 'Target Hugging Face model ID.', required: false },
     ],
   },
 ];
@@ -533,20 +665,50 @@ async function executeTool(
     }
 
     case 'inspect_c_streaming_engine': {
-      const dir = path.join(process.cwd(), 'workers', 'c-streaming-moe');
-      const srcPath = path.join(dir, 'streaming_moe.c');
-      const binPath = path.join(dir, 'streaming_moe');
+      const { srcPath, binPath } = getCEnginePaths();
       const srcExists = fs.existsSync(srcPath);
       const binExists = fs.existsSync(binPath);
       return wrap({
-        name: 'C99 SSD-Streaming MoE Engine (kimi-k3-in-c architecture)',
+        name: 'C99 SSD-Streaming QLoRA Training & MoE Inference Engine',
         available: srcExists,
         sourceBytes: srcExists ? fs.statSync(srcPath).size : 0,
         binaryCompiled: binExists,
         binaryBytes: binExists ? fs.statSync(binPath).size : 0,
-        targetWorkload: 'Inference-only trillion-parameter MoE streaming (~8.24GB CPU RAM + NVMe SSD)',
-        trainingNote: 'Not suitable for LoRA/QLoRA training; use Unsloth FastLanguageModel for fine-tuning.',
+        ramCeilingMb: 8192,
+        targetWorkload:
+          'SSD-Streamed QLoRA Training + Sparse/Dense Inference under <= 8 GB CPU RAM (no GPU required)',
+        supportedScales: ['Small (1B-3B)', 'Medium (7B-32B)', 'Large (70B)', 'Trillion MoE (2.78T)'],
+        features: [
+          '4-bit Q4_0 SSD streaming via bounded LRU disk cache',
+          'Exact analytical autograd + activation checkpointing + AdamW + cosine LR',
+          'Linux kernel VmHWM peak CPU RAM enforcement <= 8192 MB',
+        ],
       });
+    }
+
+    case 'run_c_streaming_training': {
+      const action = String(args.action || 'train_verify');
+      if (action === 'plan') {
+        const plan = await runCEnginePlan({
+          paramsBillion: typeof args.paramsBillion === 'number' ? args.paramsBillion : undefined,
+          layers: typeof args.layers === 'number' ? args.layers : undefined,
+          dim: typeof args.dim === 'number' ? args.dim : undefined,
+          hiddenDim: typeof args.hiddenDim === 'number' ? args.hiddenDim : undefined,
+          experts: typeof args.experts === 'number' ? args.experts : undefined,
+          topK: typeof args.topK === 'number' ? args.topK : undefined,
+          loraRank: typeof args.loraRank === 'number' ? args.loraRank : undefined,
+          ramBudgetMb: typeof args.ramBudgetMb === 'number' ? args.ramBudgetMb : undefined,
+        });
+        return wrap({ action: 'plan', plan });
+      }
+      const res = await runCEngineTrainingVerification({
+        steps: typeof args.steps === 'number' ? args.steps : undefined,
+        loraRank: typeof args.loraRank === 'number' ? args.loraRank : undefined,
+        learningRate: typeof args.learningRate === 'number' ? args.learningRate : undefined,
+        ramBudgetMb: typeof args.ramBudgetMb === 'number' ? args.ramBudgetMb : undefined,
+        saveToWorkspace: Boolean(args.saveToWorkspace),
+      });
+      return wrap({ action: 'train_verify', ...res });
     }
 
     case 'get_studio_overview': {
@@ -563,6 +725,95 @@ async function executeTool(
         agents: db.agents.length,
         catalogModels: EXTENDED_UNSLOTH_CATALOG.length,
         workflowBlueprints: WORKFLOW_LIBRARY.length,
+      });
+    }
+
+    case 'convert_dataset_for_training': {
+      const converted = convertDatasetForTraining({
+        rawContent: args.rawContent ? String(args.rawContent) : undefined,
+        datasetId: args.datasetId ? String(args.datasetId) : undefined,
+        sourceFormat: (args.sourceFormat ? String(args.sourceFormat) : 'auto') as SourceFileFormat,
+        targetFormat: (args.targetFormat ? String(args.targetFormat) : 'alpaca') as TrainingTargetFormat,
+        datasetName: args.datasetName ? String(args.datasetName) : undefined,
+        saveToWorkspace: args.saveToWorkspace !== false,
+      });
+      return wrap({
+        detectedSourceFormat: converted.detectedSourceFormat,
+        targetFormat: converted.targetFormat,
+        rowCount: converted.rowCount,
+        estimatedTokens: converted.estimatedTokens,
+        columns: converted.columns,
+        previewRows: converted.previewRows,
+        savedDatasetId: converted.savedDataset?.id || null,
+        jsonl: converted.jsonl,
+      });
+    }
+
+    case 'prepare_colab_bundle': {
+      const bundle = prepareColabOrKaggleBundle({
+        platform: 'google-colab',
+        baseModelId: String(args.baseModelId || 'unsloth/Qwen3-8B-unsloth-bnb-4bit'),
+        datasetId: args.datasetId ? String(args.datasetId) : undefined,
+        rawContent: args.rawContent ? String(args.rawContent) : undefined,
+        targetFormat: args.targetFormat ? (String(args.targetFormat) as TrainingTargetFormat) : undefined,
+        method: args.method ? (String(args.method) as UnslothMethod) : 'QLoRA',
+        loraRank: args.loraRank ? Number(args.loraRank) : undefined,
+        maxSeqLength: args.maxSeqLength ? Number(args.maxSeqLength) : undefined,
+        epochs: args.epochs ? Number(args.epochs) : undefined,
+        studioBaseUrl: args.studioBaseUrl ? String(args.studioBaseUrl) : undefined,
+      });
+      return wrap(bundle);
+    }
+
+    case 'prepare_kaggle_bundle': {
+      const bundle = prepareColabOrKaggleBundle({
+        platform: 'kaggle',
+        baseModelId: String(args.baseModelId || 'unsloth/Qwen3-8B-unsloth-bnb-4bit'),
+        datasetId: args.datasetId ? String(args.datasetId) : undefined,
+        rawContent: args.rawContent ? String(args.rawContent) : undefined,
+        targetFormat: args.targetFormat ? (String(args.targetFormat) as TrainingTargetFormat) : undefined,
+        method: args.method ? (String(args.method) as UnslothMethod) : 'QLoRA',
+        kaggleUsername: args.kaggleUsername ? String(args.kaggleUsername) : undefined,
+        kaggleKernelSlug: args.kaggleKernelSlug ? String(args.kaggleKernelSlug) : undefined,
+        loraRank: args.loraRank ? Number(args.loraRank) : undefined,
+        maxSeqLength: args.maxSeqLength ? Number(args.maxSeqLength) : undefined,
+        epochs: args.epochs ? Number(args.epochs) : undefined,
+        studioBaseUrl: args.studioBaseUrl ? String(args.studioBaseUrl) : undefined,
+      });
+      return wrap(bundle);
+    }
+
+    case 'import_colab_kaggle_results': {
+      const res = importColabOrKaggleResults({
+        jobId: args.jobId ? String(args.jobId) : undefined,
+        platform: args.platform === 'kaggle' ? 'kaggle' : args.platform === 'google-colab' ? 'google-colab' : undefined,
+        trainerStateJson: args.trainerStateJson ? String(args.trainerStateJson) : undefined,
+        rawLogs: args.rawLogs ? String(args.rawLogs) : undefined,
+        artifactManifestJson: args.artifactManifestJson ? String(args.artifactManifestJson) : undefined,
+        adapterConfigJson: args.adapterConfigJson ? String(args.adapterConfigJson) : undefined,
+        modelName: args.modelName ? String(args.modelName) : undefined,
+      });
+      return wrap(res);
+    }
+
+    case 'get_colab_kaggle_bridge_status': {
+      const db = loadDb();
+      const bridgeJobs = db.jobs.filter((j) => j.provider === 'google-colab' || j.provider === 'kaggle');
+      return wrap({
+        syncEndpointPath: '/api/bridge/sync-back',
+        supportedSourceFormats: ['csv', 'json', 'jsonl', 'txt', 'markdown'],
+        supportedTargetFormats: ['alpaca', 'chatml', 'sharegpt', 'dpo'],
+        colabJobsCount: bridgeJobs.filter((j) => j.provider === 'google-colab').length,
+        kaggleJobsCount: bridgeJobs.filter((j) => j.provider === 'kaggle').length,
+        recentBridgeJobs: bridgeJobs.slice(0, 10).map((j) => ({
+          id: j.id,
+          name: j.name,
+          provider: j.provider,
+          status: j.status,
+          provenance: j.provenance,
+          progressPct: j.progressPct,
+          latestTrainLoss: j.latestTrainLoss ?? null,
+        })),
       });
     }
 
@@ -635,6 +886,32 @@ function readMcpResource(uri: string): { contents: Array<{ uri: string; mimeType
         ],
       };
     }
+    case 'unsloth://bridge/colab-kaggle': {
+      const db = loadDb();
+      const jobs = db.jobs.filter((j) => j.provider === 'google-colab' || j.provider === 'kaggle');
+      return {
+        contents: [
+          {
+            uri,
+            mimeType: 'application/json',
+            text: JSON.stringify(
+              {
+                syncEndpoint: '/api/bridge/sync-back',
+                jobsCount: jobs.length,
+                recentJobs: jobs.slice(0, 10).map((j) => ({
+                  id: j.id,
+                  name: j.name,
+                  provider: j.provider,
+                  status: j.status,
+                })),
+              },
+              null,
+              2
+            ),
+          },
+        ],
+      };
+    }
     default:
       return null;
   }
@@ -688,6 +965,22 @@ function getMcpPrompt(name: string, args: Record<string, unknown>) {
         ],
       };
     }
+    case 'colab_kaggle_roundtrip': {
+      const platform = String(args.platform || 'google-colab');
+      const model = String(args.baseModelId || 'unsloth/Qwen3-8B-unsloth-bnb-4bit');
+      return {
+        description: 'Google Colab & Kaggle round-trip MCP pipeline',
+        messages: [
+          {
+            role: 'user',
+            content: {
+              type: 'text',
+              text: `Execute the 3-step round-trip workflow for ${platform} with ${model}:\n1) Call convert_dataset_for_training to format user CSV/JSON/TXT into Unsloth JSONL.\n2) Call ${platform === 'kaggle' ? 'prepare_kaggle_bundle' : 'prepare_colab_bundle'} to generate the notebook + sync-back token.\n3) After training, call import_colab_kaggle_results (or let the notebook post to /api/bridge/sync-back) to return trainer_state.json and artifact_manifest.json back to Unsloth Cloud Studio.`,
+            },
+          },
+        ],
+      };
+    }
     default:
       return null;
   }
@@ -720,7 +1013,7 @@ export async function handleMcpJsonRpc(req: JsonRpcRequest): Promise<JsonRpcResp
               name: MCP_SERVER_INFO.name,
               version: MCP_SERVER_INFO.version,
             },
-            instructions: `${MCP_SERVER_INFO.title} (${MCP_SERVER_INFO.slogan}) — Developed by ${MCP_SERVER_INFO.author}. Provides Hugging Face discovery, Unsloth VRAM estimation, notebook generation, RAG retrieval, workflow DAG validation, and C99 streaming MoE inspection.`,
+            instructions: `${MCP_SERVER_INFO.title} (${MCP_SERVER_INFO.slogan}) — Developed by ${MCP_SERVER_INFO.author}. Provides Hugging Face discovery, Unsloth VRAM estimation, notebook generation, RAG retrieval, workflow DAG validation, and C99 <= 8 GB CPU SSD-Streamed QLoRA training & inference.`,
           },
         };
       }

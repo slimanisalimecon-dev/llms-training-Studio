@@ -53,7 +53,7 @@
 **Unsloth Cloud Studio** unifies the full open-weights AI lifecycle in a single engineering control plane that runs out of the box without requiring paid cloud subscriptions or local GPUs:
 
 - **Zero-Cost First:** Explore models, clean datasets, estimate VRAM, validate multi-agent DAGs, run RAG over documents, and export ready-to-run `nbformat 4.5` Unsloth Jupyter notebooks for **Google Colab (Free T4 16GB)**, **Kaggle (Free P100/T4x2)**, or **Linux CUDA GPUs**.
-- **Honest Runtime Guardrails:** Training jobs enforce a strict 12-state lifecycle requiring real `trainer_state.json` / `artifact_manifest.json` imports; deployments require live HTTP health checks; compatibility checks distinguish Unsloth-native models from Diffusers/AudioCraft/Chronos pipelines and inference-only engines.
+- **Honest Runtime Guardrails:** Training jobs enforce a strict 12-state lifecycle requiring real `trainer_state.json` / `artifact_manifest.json` imports; deployments require live HTTP health checks; the C99 SSD-streaming engine executes real CPU-only QLoRA training and inference in `<= 8 GB CPU RAM` alongside GPU Unsloth pipelines.
 - **Universal MCP Native:** Connect Unsloth Cloud Studio directly into **Claude, Cursor, Windsurf, VS Code, Cline, Zed, Continue, ChatGPT, and n8n** via both local `stdio` and remote `HTTP JSON-RPC 2.0 / SSE`.
 
 ---
@@ -358,31 +358,44 @@ printf '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion
 
 ### MCP Tools, Resources & Prompts Reference
 
-#### 10 Built-in MCP Tools
+#### 16 Built-in MCP Tools
 | Tool | Purpose |
 | :--- | :--- |
 | `search_hf_models` | Search 70+ curated HF models across 19 domains (`music`, `audio`, `image`, `video`, `coding`, `time-series`, `trading`, `popular`, `arabic`, etc.) + optional live HF Hub lookup. |
 | `estimate_vram_and_profiles` | Compute exact GB memory breakdown (weights, adapters, optimizer, activations, KV cache) + 3 Unsloth profiles. |
 | `generate_unsloth_notebook` | Generate executable `nbformat 4.5` Colab/Kaggle `.ipynb` notebooks & Python scripts (`QLoRA`, `LoRA`, `SFT`, `DPO`, `ORPO`, `GRPO`). |
+| `convert_dataset_for_training` | Convert `CSV`, `JSON`, `JSONL`, `TXT`, or `Markdown` files into validated Unsloth training JSONL (`alpaca`, `chatml`, `sharegpt`, `dpo`) and save into Studio Datasets. |
+| `prepare_colab_bundle` | Connect dataset + HF model into a **Google Colab** `.ipynb` with Google Drive mount helper, automatic HTTP Sync-Back cell, and a tracked `TrainingJob`. |
+| `prepare_kaggle_bundle` | Connect dataset + HF model into a **Kaggle GPU** `.ipynb` + `kernel-metadata.json` (`kaggle kernels push`), automatic Sync-Back cell, and a tracked `TrainingJob`. |
+| `import_colab_kaggle_results` | Return post-training outputs (`trainer_state.json`, loss logs, `artifact_manifest.json`, `adapter_config.json`) from Colab/Kaggle back into Jobs, Checkpoints, Experiments, and Model Registry. |
+| `get_colab_kaggle_bridge_status` | Inspect active Colab & Kaggle bridge jobs, converted datasets, and `/api/bridge/sync-back` endpoint status. |
 | `list_workflows_library` | Browse & filter all 52 Training, Evaluation, and Agent-Training workflow blueprints. |
 | `validate_workflow_dag` | Validate node/edge graphs for cycles, self-loops, topological parallel waves, and approval gates. |
 | `list_marketplace_catalog` | Browse 15 built-in AI skills and 8 reusable agent packages with required tools and permissions. |
 | `check_deployment_compatibility` | Validate model/format/engine compatibility across `unsloth`, `vllm`, `sglang`, `llama.cpp`, `ollama`, `transformers`, and `kimi-k3-in-c`. |
 | `query_knowledge_rag` | Run hybrid keyword + trigram retrieval across workspace Research Studio documents with page citations. |
-| `inspect_c_streaming_engine` | Inspect compiled `streaming_moe` C99 engine status, binary size, and 8.24 GB CPU RAM streaming specs. |
+| `inspect_c_streaming_engine` | Inspect compiled `streaming_moe` C99 QLoRA Training & MoE Inference engine specs (`<= 8 GB CPU RAM`, Small/Medium/Large/2.78T). |
+| `run_c_streaming_training` | Execute real C99 SSD-Streamed QLoRA CPU training verification (`--train-self-test` with AdamW & `VmHWM` check) or compute `<= 8 GB` RAM plans (`--plan`). |
 | `get_studio_overview` | Retrieve workspace project, dataset, job, model, and deployment counts. |
 
-#### 4 MCP Resources & 3 MCP Prompts
-- **Resources:** `unsloth://catalog/models`, `unsloth://workflows/library`, `unsloth://marketplace/catalog`, `unsloth://system/status`
-- **Prompts:** `design_finetuning_plan`, `audit_agent_workflow`, `linux_gpu_deployment_checklist`
+#### 5 MCP Resources & 4 MCP Prompts
+- **Resources:** `unsloth://catalog/models`, `unsloth://workflows/library`, `unsloth://marketplace/catalog`, `unsloth://system/status`, `unsloth://bridge/colab-kaggle`
+- **Prompts:** `design_finetuning_plan`, `audit_agent_workflow`, `linux_gpu_deployment_checklist`, `colab_kaggle_roundtrip`
+
+### Google Colab & Kaggle MCP Round-Trip Flow (Convert -> Train -> Sync Back)
+
+1. **Convert Files for Training:** Call MCP tool `convert_dataset_for_training` (or `POST /api/bridge/convert-dataset`) to transform raw `CSV`, `JSON`, `TXT`, or `Markdown` into Unsloth-ready `alpaca`, `chatml`, `sharegpt`, or `dpo` JSONL.
+2. **Prepare Colab or Kaggle Bundle:** Call `prepare_colab_bundle` or `prepare_kaggle_bundle` (or `POST /api/bridge/prepare-bundle`) to generate an executable `.ipynb` notebook (plus `kernel-metadata.json` for `kaggle kernels push`) embedded with an authenticated Sync-Back cell.
+3. **Train on Free GPU & Return Outputs:** After training on Colab T4 or Kaggle GPU, the final notebook cell automatically posts `trainer_state.json` and `artifact_manifest.json` back to `POST /api/bridge/sync-back` (or call `import_colab_kaggle_results` via MCP) to populate real loss curves, checkpoints, and registered models inside Unsloth Cloud Studio.
 
 ---
 
-## C99 SSD-Streaming MoE Engine (`kimi-k3-in-c`)
+## C99 SSD-Streamed QLoRA Training & MoE Inference Engine (`<= 8 GB CPU RAM`, Zero GPU)
 
-Unsloth Cloud Studio includes an inspectable **pure C99 zero-dependency Mixture-of-Experts streaming runtime** (`workers/c-streaming-moe/streaming_moe.c`):
-- Uses `pread()` / `mmap()` direct NVMe SSD expert streaming with an LRU RAM cache so massive trillion-parameter MoE weights (e.g., Kimi K3 2.78T scale) execute inference in **~8.24 GB CPU RAM without a GPU**, trading throughput for memory feasibility while keeping outputs bit-identical (`Max abs output diff: 0` in self-test).
-- Strictly flagged as **inference-only** inside the compatibility engine (Unsloth `FastLanguageModel` handles LoRA/QLoRA training).
+Unsloth Cloud Studio includes a real, zero-dependency **pure C99 training & inference runtime** (`workers/c-streaming-moe/streaming_moe.c`):
+- **SSD-Streamed QLoRA Training without a GPU:** Freezes 4-bit block-quantized (`q4_block_t`) base weights on SSD and streams them on demand via a bounded 64-bit LRU cache (`fseeko`/`fread`), while keeping trainable LoRA `A`/`B` adapters, AdamW optimizer states, and sparse layer-boundary activation checkpoints strictly inside a **hard `<= 8 GB` (8192 MB) CPU RAM cap** enforced against Linux `/proc/self/status` `VmHWM`.
+- **Small, Medium, Large & Trillion-Scale Coverage:** Supports Dense (`3B`, `8B`, `70B`) and Sparse MoE (`2.78T Kimi K3`) models locally on CPU without PyTorch or CUDA (`--doctor`, `--self-test`, `--train-self-test`, `--plan --json`).
+- **Bit-Identical & Verifiable Gradient Parity:** Bounded `LRU-2` disk streaming matches Full-RAM forward outputs and backward autograd gradients (`Max diff = 0`), reduces Softmax Cross-Entropy loss with cosine AdamW updates, and exports `trainer_state.json`, `artifact_manifest.json`, and `lora_weights.k3l`.
 
 ---
 
@@ -437,8 +450,9 @@ bun test tests/control_plane.test.ts
 # Python Unsloth worker unit tests
 python3 -m unittest discover -s workers/unsloth-worker -v
 
-# C99 SSD-Streaming MoE bit-identity self-test
+# C99 SSD-Streaming inference + QLoRA CPU <= 8 GB RAM training self-tests
 ./workers/c-streaming-moe/streaming_moe --self-test
+./workers/c-streaming-moe/streaming_moe --train-self-test
 
 # Production Vite build
 npm run build

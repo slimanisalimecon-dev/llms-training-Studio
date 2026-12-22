@@ -30,6 +30,11 @@ import { MODEL_DOMAINS } from './server/modelCatalog.ts';
 import { WORKFLOW_LIBRARY } from './server/workflowLibrary.ts';
 import { attachTrainingWebSocket } from './server/wsHub.ts';
 import { getMcpPlatformManifest, handleMcpJsonRpc, type JsonRpcRequest } from './server/mcpServer.ts';
+import {
+  convertDatasetForTraining,
+  importColabOrKaggleResults,
+  prepareColabOrKaggleBundle,
+} from './server/colabKaggleBridge.ts';
 import type { MetricPoint, ModelCatalogItem } from './src/types.ts';
 
 const app = express();
@@ -1902,6 +1907,97 @@ app.get('/api/mcp/manifest', (req: Request, res: Response) => {
   const proto = req.headers['x-forwarded-proto'] || req.protocol || 'http';
   const host = req.headers.host || 'localhost:3000';
   res.json(getMcpPlatformManifest(`${proto}://${host}/mcp`, process.cwd()));
+});
+
+// ---------- Google Colab & Kaggle MCP Bridge Endpoints ----------
+app.get('/api/bridge/status', (req: Request, res: Response) => {
+  const db = loadDb();
+  const proto = req.headers['x-forwarded-proto'] || req.protocol || 'http';
+  const host = req.headers.host || 'localhost:3000';
+  const jobs = db.jobs.filter((j) => j.provider === 'google-colab' || j.provider === 'kaggle');
+  res.json({
+    syncEndpoint: `${proto}://${host}/api/bridge/sync-back`,
+    mcpEndpoint: `${proto}://${host}/mcp`,
+    supportedSourceFormats: ['csv', 'json', 'jsonl', 'txt', 'markdown'],
+    supportedTargetFormats: ['alpaca', 'chatml', 'sharegpt', 'dpo'],
+    colabJobsCount: jobs.filter((j) => j.provider === 'google-colab').length,
+    kaggleJobsCount: jobs.filter((j) => j.provider === 'kaggle').length,
+    recentJobs: jobs.slice(0, 12).map((j) => ({
+      id: j.id,
+      name: j.name,
+      provider: j.provider,
+      status: j.status,
+      provenance: j.provenance,
+      progressPct: j.progressPct,
+      latestTrainLoss: j.latestTrainLoss ?? null,
+    })),
+  });
+});
+
+app.post('/api/bridge/convert-dataset', (req: Request, res: Response) => {
+  try {
+    const result = convertDatasetForTraining({
+      rawContent: typeof req.body.rawContent === 'string' ? req.body.rawContent : undefined,
+      datasetId: typeof req.body.datasetId === 'string' ? req.body.datasetId : undefined,
+      sourceFormat: req.body.sourceFormat,
+      targetFormat: req.body.targetFormat,
+      datasetName: typeof req.body.datasetName === 'string' ? req.body.datasetName : undefined,
+      projectId: typeof req.body.projectId === 'string' ? req.body.projectId : undefined,
+      saveToWorkspace: req.body.saveToWorkspace !== false,
+    });
+    res.status(201).json(result);
+  } catch (err) {
+    res.status(400).json({ error: err instanceof Error ? err.message : 'Dataset conversion failed' });
+  }
+});
+
+app.post('/api/bridge/prepare-bundle', (req: Request, res: Response) => {
+  try {
+    const proto = req.headers['x-forwarded-proto'] || req.protocol || 'http';
+    const host = req.headers.host || 'localhost:3000';
+    const result = prepareColabOrKaggleBundle({
+      platform: req.body.platform === 'kaggle' ? 'kaggle' : 'google-colab',
+      baseModelId: String(req.body.baseModelId || 'unsloth/Qwen3-8B-unsloth-bnb-4bit'),
+      datasetId: typeof req.body.datasetId === 'string' ? req.body.datasetId : undefined,
+      rawContent: typeof req.body.rawContent === 'string' ? req.body.rawContent : undefined,
+      sourceFormat: req.body.sourceFormat,
+      targetFormat: req.body.targetFormat,
+      method: req.body.method,
+      loraRank: req.body.loraRank ? Number(req.body.loraRank) : undefined,
+      maxSeqLength: req.body.maxSeqLength ? Number(req.body.maxSeqLength) : undefined,
+      epochs: req.body.epochs ? Number(req.body.epochs) : undefined,
+      projectId: typeof req.body.projectId === 'string' ? req.body.projectId : undefined,
+      projectName: typeof req.body.projectName === 'string' ? req.body.projectName : undefined,
+      studioBaseUrl: typeof req.body.studioBaseUrl === 'string' ? req.body.studioBaseUrl : `${proto}://${host}`,
+      kaggleUsername: typeof req.body.kaggleUsername === 'string' ? req.body.kaggleUsername : undefined,
+      kaggleKernelSlug: typeof req.body.kaggleKernelSlug === 'string' ? req.body.kaggleKernelSlug : undefined,
+    });
+    res.status(201).json(result);
+  } catch (err) {
+    res.status(400).json({ error: err instanceof Error ? err.message : 'Bundle preparation failed' });
+  }
+});
+
+app.post('/api/bridge/sync-back', (req: Request, res: Response) => {
+  try {
+    const hasBridgeToken = typeof req.body.bridgeToken === 'string' && req.body.bridgeToken.length > 0;
+    const result = importColabOrKaggleResults({
+      jobId: typeof req.body.jobId === 'string' ? req.body.jobId : undefined,
+      bridgeToken: hasBridgeToken ? String(req.body.bridgeToken) : undefined,
+      requireBridgeAuth: hasBridgeToken,
+      platform: req.body.platform === 'kaggle' ? 'kaggle' : req.body.platform === 'google-colab' ? 'google-colab' : undefined,
+      trainerStateJson: typeof req.body.trainerStateJson === 'string' ? req.body.trainerStateJson : undefined,
+      rawLogs: typeof req.body.rawLogs === 'string' ? req.body.rawLogs : undefined,
+      artifactManifestJson: typeof req.body.artifactManifestJson === 'string' ? req.body.artifactManifestJson : undefined,
+      adapterConfigJson: typeof req.body.adapterConfigJson === 'string' ? req.body.adapterConfigJson : undefined,
+      modelName: typeof req.body.modelName === 'string' ? req.body.modelName : undefined,
+      projectId: typeof req.body.projectId === 'string' ? req.body.projectId : undefined,
+    });
+    res.status(201).json(result);
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : 'Sync-back failed';
+    res.status(msg.includes('bridgeToken') ? 401 : 400).json({ error: msg });
+  }
 });
 
 // ---------- Vite / Static Serving ----------

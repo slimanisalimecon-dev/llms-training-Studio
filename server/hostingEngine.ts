@@ -62,10 +62,12 @@ export const INFERENCE_ENGINES: EngineSpec[] = [
   },
   {
     id: 'kimi-k3-in-c',
-    name: 'kimi-k3-in-c (SSD-Streaming MoE)',
-    supportedFormats: ['MXFP4 Checkpoint'],
-    isolationNote: 'Pure C99 binary (~176 KB) — INFERENCE ONLY (NOT training). Streams Kimi K3 experts from NVMe SSD with LRU cache.',
-    bestFor: 'Experimental CPU-only inference of 2.78T Kimi K3 on ≥8.24 GB RAM + ~1.7 TB NVMe SSD (~26–30+ s/token).',
+    name: 'kimi-k3-in-c (C99 SSD-Streaming QLoRA & MoE)',
+    supportedFormats: ['.k3c Q4', 'MXFP4 Checkpoint', 'GGUF Q4_K_M', '4bit LoRA Adapter'],
+    isolationNote:
+      'Pure C99 zero-dependency binary (~35 KB) — SSD-Streamed QLoRA Training + Sparse/Dense Inference in <= 8 GB CPU RAM (no GPU required).',
+    bestFor:
+      'CPU-only QLoRA fine-tuning & inference for Small (1B–3B), Medium (7B–32B), Large (70B), and Trillion MoE (2.78T Kimi K3) models under <= 8 GB CPU RAM.',
     requiresGpu: false,
   },
 ];
@@ -164,27 +166,20 @@ export function checkModelHostingCompatibility(
   }
 
   if (input.engine === 'kimi-k3-in-c') {
-    const isKimi = input.modelId.toLowerCase().includes('kimi');
-    if (!isKimi) {
-      return {
-        verdict: 'Requires a different inference engine',
-        recommendedEngine: isGguf ? 'llama.cpp' : 'unsloth',
-        estVramGb: 0,
-        reasons: [
-          'kimi-k3-in-c is a specialized pure-C99 INFERENCE engine exclusively for Moonshot AI Kimi K3 (2.78T MoE).',
-          'It cannot train models or serve arbitrary Hugging Face checkpoints.',
-        ],
-        licenseNotice,
-      };
-    }
+    const isKimi = input.modelId.toLowerCase().includes('kimi') || p >= 500;
+    const ssdNeededGb = Number((p * 0.5625 + 0.5).toFixed(1));
+    const scaleTier =
+      p <= 4 ? 'Small (1B–3B)' : p <= 35 ? 'Medium (7B–32B)' : p <= 120 ? 'Large (70B)' : 'Trillion-Scale MoE (2.78T)';
     return {
       verdict: 'Compatible with limitations',
       recommendedEngine: 'kimi-k3-in-c',
       estVramGb: 0,
       reasons: [
-        'Inference ONLY (training a 2.78T model still requires massive GPU clusters).',
-        'Requires x86_64 CPU (AVX2 + FMA), ≥ 8.24 GB RAM (peak RSS), and ~1.7 TB free NVMe SSD for the 1.56 TB MXFP4 checkpoint.',
-        'Expect slow throughput (~26–30+ seconds/token on 8 GB RAM) bounded by NVMe read bandwidth.',
+        `Supports both SSD-Streamed QLoRA CPU Training & Inference (<= 8 GB CPU RAM, No GPU Required) for ${scaleTier} models.`,
+        isKimi
+          ? 'Kimi K3 2.78T MoE: Streams 4-bit weights from NVMe SSD (~1.56 TB Q4 / ~1.7 TB free NVMe) with activation checkpointing & active LoRA blocks under <= 8 GB CPU RAM.'
+          : `Requires packing "${input.modelId}" (~${p}B) to 4-bit .k3c SSD blocks (~${ssdNeededGb} GB disk) for bounded LRU CPU RAM streaming.`,
+        'Trades step/token throughput (NVMe SSD streaming bandwidth) for zero-GPU feasibility inside <= 8 GB CPU RAM.',
       ],
       licenseNotice,
     };

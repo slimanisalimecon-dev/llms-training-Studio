@@ -11,10 +11,13 @@ $(TARGET): streaming_moe.c
 test: $(TARGET)
 	./$(TARGET) --self-test
 
+train-test: $(TARGET)
+	./$(TARGET) --train-self-test
+
 doctor: $(TARGET)
 	./$(TARGET) --doctor
 
 clean:
 	rm -f $(TARGET)
 
-.PHONY: all test doctor clean
+.PHONY: all test train-test doctor clean

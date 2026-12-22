@@ -38,6 +38,13 @@ interface McpManifest {
   clientConfigs: Record<string, unknown>;
 }
 
+interface BridgeStatus {
+  syncEndpoint: string;
+  colabJobsCount: number;
+  kaggleJobsCount: number;
+  recentJobs: Array<{ id: string; name: string; provider: string; status: string; progressPct: number; latestTrainLoss: number | null }>;
+}
+
 export const DeveloperApiView: React.FC = () => {
   const [spec, setSpec] = useState<OpenApiSpec | null>(null);
   const [gates, setGates] = useState<GateItem[]>([]);
@@ -45,6 +52,30 @@ export const DeveloperApiView: React.FC = () => {
   const [mcpPlatform, setMcpPlatform] = useState<'claudeDesktop' | 'cursor' | 'vscode' | 'windsurf' | 'zed' | 'cline' | 'http'>('claudeDesktop');
   const [snippetLang, setSnippetLang] = useState<SnippetLang>('curl');
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+
+  // Colab & Kaggle MCP Bridge state
+  const [bridgeStatus, setBridgeStatus] = useState<BridgeStatus | null>(null);
+  const [bridgePlatform, setBridgePlatform] = useState<'google-colab' | 'kaggle'>('google-colab');
+  const [bridgeModel, setBridgeModel] = useState('unsloth/Qwen3-8B-unsloth-bnb-4bit');
+  const [bridgeTargetFmt, setBridgeTargetFmt] = useState<'alpaca' | 'chatml' | 'sharegpt' | 'dpo'>('alpaca');
+  const [bridgeRawInput, setBridgeRawInput] = useState('instruction,input,output\nExplain LoRA,,Low-Rank Adaptation freezes base weights and trains small rank matrices.');
+  const [bridgeConvertedJsonl, setBridgeConvertedJsonl] = useState<string>('');
+  const [bridgeBundleResult, setBridgeBundleResult] = useState<{
+    jobId: string;
+    bridgeToken: string;
+    syncEndpoint: string;
+    ipynbJson: string;
+    kaggleMetadata?: Record<string, unknown>;
+  } | null>(null);
+  const [bridgeNotice, setBridgeNotice] = useState<string | null>(null);
+  const [bridgeBusy, setBridgeBusy] = useState(false);
+
+  const loadBridgeStatus = () => {
+    fetch('/api/bridge/status')
+      .then((r) => r.json())
+      .then((d) => setBridgeStatus(d as BridgeStatus))
+      .catch(() => {});
+  };
 
   useEffect(() => {
     fetch('/api/openapi.json')
@@ -59,7 +90,61 @@ export const DeveloperApiView: React.FC = () => {
       .then((r) => r.json())
       .then((d) => setMcpManifest(d as McpManifest))
       .catch(() => {});
+    loadBridgeStatus();
   }, []);
+
+  async function handleConvertFile() {
+    setBridgeBusy(true);
+    setBridgeNotice(null);
+    try {
+      const res = await fetch('/api/bridge/convert-dataset', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          rawContent: bridgeRawInput,
+          sourceFormat: 'auto',
+          targetFormat: bridgeTargetFmt,
+          datasetName: `mcp-${bridgeTargetFmt}-dataset`,
+          saveToWorkspace: true,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Conversion failed');
+      setBridgeConvertedJsonl(data.jsonl || '');
+      setBridgeNotice(`Converted ${data.rowCount} rows (${data.detectedSourceFormat.toUpperCase()} -> ${data.targetFormat.toUpperCase()}) & saved to Datasets.`);
+    } catch (err) {
+      setBridgeNotice(err instanceof Error ? err.message : 'Conversion failed');
+    } finally {
+      setBridgeBusy(false);
+    }
+  }
+
+  async function handlePrepareBridgeBundle() {
+    setBridgeBusy(true);
+    setBridgeNotice(null);
+    try {
+      const res = await fetch('/api/bridge/prepare-bundle', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          platform: bridgePlatform,
+          baseModelId: bridgeModel,
+          rawContent: bridgeRawInput,
+          targetFormat: bridgeTargetFmt,
+          method: bridgeTargetFmt === 'dpo' ? 'DPO' : 'QLoRA',
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Bundle creation failed');
+      setBridgeBundleResult(data);
+      loadBridgeStatus();
+      setBridgeNotice(`Prepared ${bridgePlatform} bundle & created tracked Job ${data.jobId} with Sync-Back token.`);
+    } catch (err) {
+      setBridgeNotice(err instanceof Error ? err.message : 'Bundle creation failed');
+    } finally {
+      setBridgeBusy(false);
+    }
+  }
 
   const endpoints = spec
     ? Object.entries(spec.paths).flatMap(([p, methods]) =>
@@ -349,6 +434,142 @@ export const DeveloperApiView: React.FC = () => {
           </div>
         </section>
       )}
+
+      {/* Google Colab & Kaggle MCP Bridge */}
+      <section className="rounded-lg bg-white dark:bg-[#12151d] border border-slate-200 dark:border-white/[0.08] overflow-hidden">
+        <div className="px-4 py-3 border-b border-slate-200 dark:border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 className="text-sm font-display font-semibold text-slate-900 dark:text-white">
+              Google Colab &amp; Kaggle MCP Bridge — Convert, Train &amp; Sync Back
+            </h2>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              Convert CSV/JSON/TXT files to Unsloth JSONL, generate Colab or Kaggle bundles, and push trained metrics &amp; artifacts back to{' '}
+              <span className="font-mono text-emerald-600 dark:text-emerald-400">{bridgeStatus?.syncEndpoint || '/api/bridge/sync-back'}</span>.
+            </p>
+          </div>
+          <div className="flex items-center gap-2 text-[11px] font-mono text-slate-500">
+            <span>Colab jobs: {bridgeStatus?.colabJobsCount ?? 0}</span>
+            <span>·</span>
+            <span>Kaggle jobs: {bridgeStatus?.kaggleJobsCount ?? 0}</span>
+          </div>
+        </div>
+        <div className="p-4 space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div>
+              <label className="block text-[11px] font-medium text-slate-500 mb-1">Target GPU Platform</label>
+              <div className="flex gap-1.5">
+                {(['google-colab', 'kaggle'] as const).map((plat) => (
+                  <button
+                    key={plat}
+                    onClick={() => setBridgePlatform(plat)}
+                    className={`flex-1 px-2.5 py-1.5 rounded text-xs font-medium ${
+                      bridgePlatform === plat
+                        ? 'bg-emerald-600 text-white'
+                        : 'bg-slate-100 dark:bg-white/[0.05] text-slate-600 dark:text-slate-300'
+                    }`}
+                  >
+                    {plat === 'google-colab' ? 'Google Colab' : 'Kaggle GPU'}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div>
+              <label className="block text-[11px] font-medium text-slate-500 mb-1">Hugging Face Model</label>
+              <input
+                value={bridgeModel}
+                onChange={(e) => setBridgeModel(e.target.value)}
+                className="w-full px-2.5 py-1.5 rounded text-xs font-mono bg-slate-50 dark:bg-[#0d1017] border border-slate-200 dark:border-white/[0.1]"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-medium text-slate-500 mb-1">Target Training Format</label>
+              <select
+                value={bridgeTargetFmt}
+                onChange={(e) => setBridgeTargetFmt(e.target.value as 'alpaca' | 'chatml' | 'sharegpt' | 'dpo')}
+                className="w-full px-2.5 py-1.5 rounded text-xs bg-slate-50 dark:bg-[#0d1017] border border-slate-200 dark:border-white/[0.1]"
+              >
+                <option value="alpaca">Alpaca (instruction/input/output)</option>
+                <option value="chatml">ChatML (messages[])</option>
+                <option value="sharegpt">ShareGPT (conversations[])</option>
+                <option value="dpo">DPO (prompt/chosen/rejected)</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-[11px] font-medium text-slate-500 mb-1">
+              Raw Training File Content (CSV, JSON, JSONL, TXT, or Markdown)
+            </label>
+            <textarea
+              rows={3}
+              value={bridgeRawInput}
+              onChange={(e) => setBridgeRawInput(e.target.value)}
+              className="w-full px-3 py-2 rounded font-mono text-[11px] bg-slate-50 dark:bg-[#0d1017] border border-slate-200 dark:border-white/[0.1]"
+            />
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              disabled={bridgeBusy}
+              onClick={handleConvertFile}
+              className="px-3 py-1.5 rounded text-xs font-medium border border-slate-200 dark:border-white/[0.12] hover:bg-slate-100 dark:hover:bg-white/[0.06] disabled:opacity-50"
+            >
+              Convert File &amp; Save Dataset
+            </button>
+            <button
+              disabled={bridgeBusy}
+              onClick={handlePrepareBridgeBundle}
+              className="px-3 py-1.5 rounded text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white disabled:opacity-50"
+            >
+              Prepare {bridgePlatform === 'kaggle' ? 'Kaggle' : 'Colab'} Bundle + Sync-Back Token
+            </button>
+            {bridgeBundleResult && (
+              <>
+                <button
+                  onClick={() =>
+                    downloadTextFile(
+                      `unsloth-${bridgePlatform}-${bridgeBundleResult.jobId}.ipynb`,
+                      bridgeBundleResult.ipynbJson,
+                      'application/json'
+                    )
+                  }
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded text-xs font-medium border border-emerald-500/40 text-emerald-600 dark:text-emerald-400"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Download .ipynb</span>
+                </button>
+                {bridgeBundleResult.kaggleMetadata && (
+                  <button
+                    onClick={() =>
+                      downloadTextFile(
+                        'kernel-metadata.json',
+                        JSON.stringify(bridgeBundleResult.kaggleMetadata, null, 2),
+                        'application/json'
+                      )
+                    }
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded text-xs font-medium border border-slate-200 dark:border-white/[0.12]"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>Download kernel-metadata.json</span>
+                  </button>
+                )}
+              </>
+            )}
+          </div>
+
+          {bridgeNotice && (
+            <div className="p-2.5 rounded text-xs bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300">
+              {bridgeNotice}
+            </div>
+          )}
+
+          {bridgeConvertedJsonl && (
+            <pre className="p-2.5 rounded bg-slate-950 text-slate-200 font-mono text-[11px] overflow-x-auto max-h-36">
+              {bridgeConvertedJsonl}
+            </pre>
+          )}
+        </div>
+      </section>
 
       {/* Release Readiness Quality Gate */}
       <section className="rounded-lg bg-white dark:bg-[#12151d] border border-slate-200 dark:border-white/[0.08] overflow-hidden">

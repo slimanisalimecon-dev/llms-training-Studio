@@ -11,6 +11,11 @@ import { EXTENDED_UNSLOTH_CATALOG } from '../server/modelCatalog.ts';
 import { WORKFLOW_LIBRARY } from '../server/workflowLibrary.ts';
 import { getMcpPlatformManifest, handleMcpJsonRpc } from '../server/mcpServer.ts';
 import {
+  convertDatasetForTraining,
+  importColabOrKaggleResults,
+  prepareColabOrKaggleBundle,
+} from '../server/colabKaggleBridge.ts';
+import {
   isSafeArtifactPath,
   mapLegacyStatusToLifecycle,
   validateTransition,
@@ -602,15 +607,17 @@ describe('Part 9 Phase 8 Multi-Agent Workflow DAG Validator', () => {
     assert.equal(brokenEdge.valid, false);
   });
 
-  test('kimi-k3-in-c enforces inference-only and Kimi-K3-specific compatibility', () => {
-    const wrongModel = checkModelHostingCompatibility({
+  test('kimi-k3-in-c supports SSD-Streamed QLoRA CPU Training & Inference (<= 8 GB RAM) across small, medium, large, and 2.78T models', () => {
+    const qwenCpu = checkModelHostingCompatibility({
       modelId: 'unsloth/Qwen2.5-7B-Instruct-bnb-4bit',
       paramsBillion: 7,
-      format: 'MXFP4 Checkpoint',
+      format: '.k3c Q4',
       engine: 'kimi-k3-in-c',
       availableVramGb: 0,
     });
-    assert.equal(wrongModel.verdict, 'Requires a different inference engine');
+    assert.equal(qwenCpu.verdict, 'Compatible with limitations');
+    assert.ok(qwenCpu.reasons.some((r) => r.includes('QLoRA CPU Training')));
+    assert.ok(qwenCpu.reasons.some((r) => r.includes('<= 8 GB CPU RAM')));
 
     const kimi = checkModelHostingCompatibility({
       modelId: 'moonshotai/Kimi-K3',
@@ -621,7 +628,40 @@ describe('Part 9 Phase 8 Multi-Agent Workflow DAG Validator', () => {
     });
     assert.equal(kimi.verdict, 'Compatible with limitations');
     assert.ok(kimi.reasons.some((r) => r.includes('1.7 TB')));
-    assert.ok(kimi.reasons.some((r) => r.includes('Inference ONLY')));
+    assert.ok(kimi.reasons.some((r) => r.includes('QLoRA CPU Training')));
+
+    const binPath = path.resolve(process.cwd(), 'workers', 'c-streaming-moe', 'streaming_moe');
+    assert.ok(fs.existsSync(binPath), 'Compiled C99 streaming_moe binary must exist');
+
+    const inferOut = execFileSync(binPath, ['--self-test'], { encoding: 'utf8' });
+    assert.ok(inferOut.includes('C99 SSD-Streaming MoE Self-Test PASSED'));
+    assert.ok(inferOut.includes('bit-identical: YES'));
+
+    const trainTmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ucs-test-c99-'));
+    try {
+      const trainOut = execFileSync(
+        binPath,
+        ['--train-self-test', '--steps', '20', '--out-dir', trainTmp],
+        { encoding: 'utf8' }
+      );
+      assert.ok(trainOut.includes('C99 SSD-Streamed QLoRA Training Self-Test PASSED'));
+      assert.ok(trainOut.includes('exact: YES'));
+      assert.ok(fs.existsSync(path.join(trainTmp, 'trainer_state.json')));
+      assert.ok(fs.existsSync(path.join(trainTmp, 'artifact_manifest.json')));
+      assert.ok(fs.existsSync(path.join(trainTmp, 'lora_weights.k3l')));
+    } finally {
+      fs.rmSync(trainTmp, { recursive: true, force: true });
+    }
+
+    const planJson = JSON.parse(
+      execFileSync(
+        binPath,
+        ['--plan', '--params-b', '2780', '--layers', '61', '--dim', '7168', '--hidden-dim', '2048', '--experts', '384', '--top-k', '8', '--lora-rank', '8', '--ram-budget-mb', '8192', '--json'],
+        { encoding: 'utf8' }
+      )
+    ) as { fitsUnder8GbCpu: boolean; estimatedTotalCpuRamMb: number };
+    assert.equal(planJson.fitsUnder8GbCpu, true);
+    assert.ok(planJson.estimatedTotalCpuRamMb <= 8192);
   });
 
   test('extended HF model catalog contains 60+ repos covering music, audio, image, video, coding, time-series, trading, and popular', () => {
@@ -670,7 +710,7 @@ describe('Part 9 Phase 8 Multi-Agent Workflow DAG Validator', () => {
 
     const toolsRes = await handleMcpJsonRpc({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
     const tools = (toolsRes?.result as { tools: Array<{ name: string }> }).tools;
-    assert.equal(tools.length, 10);
+    assert.equal(tools.length, 16);
 
     const searchRes = await handleMcpJsonRpc({
       jsonrpc: '2.0',
@@ -691,6 +731,16 @@ describe('Part 9 Phase 8 Multi-Agent Workflow DAG Validator', () => {
     });
     const parsedC = JSON.parse((cRes?.result as { content: Array<{ text: string }> }).content[0].text);
     assert.equal(parsedC.available, true);
+    assert.equal(parsedC.binaryCompiled, true);
+
+    const cPlanRes = await handleMcpJsonRpc({
+      jsonrpc: '2.0',
+      id: 41,
+      method: 'tools/call',
+      params: { name: 'run_c_streaming_training', arguments: { action: 'plan', paramsBillion: 8 } },
+    });
+    const parsedPlan = JSON.parse((cPlanRes?.result as { content: Array<{ text: string }> }).content[0].text);
+    assert.equal(parsedPlan.plan.fitsUnder8GbCpu, true);
 
     const resRead = await handleMcpJsonRpc({
       jsonrpc: '2.0',
@@ -708,6 +758,77 @@ describe('Part 9 Phase 8 Multi-Agent Workflow DAG Validator', () => {
     assert.ok(manifest.clientConfigs.windsurf);
     assert.ok(manifest.clientConfigs.zed);
     assert.ok(manifest.clientConfigs.cline);
+  });
+
+  test('Google Colab & Kaggle MCP Bridge converts CSV/JSON files, prepares bundles, and syncs trained results back', () => {
+    const csvInput = 'instruction,input,output\nSummarize QLoRA,4-bit NF4,QLoRA freezes base weights in 4-bit and trains LoRA adapters.\n';
+    const convChatml = convertDatasetForTraining({
+      rawContent: csvInput,
+      sourceFormat: 'csv',
+      targetFormat: 'chatml',
+      saveToWorkspace: false,
+    });
+    assert.equal(convChatml.detectedSourceFormat, 'csv');
+    assert.equal(convChatml.rowCount, 1);
+    assert.ok(convChatml.jsonl.includes('"messages"'));
+
+    const colabBundle = prepareColabOrKaggleBundle({
+      platform: 'google-colab',
+      baseModelId: 'unsloth/Qwen3-8B-unsloth-bnb-4bit',
+      rawContent: csvInput,
+      targetFormat: 'alpaca',
+      method: 'QLoRA',
+    });
+    assert.ok(colabBundle.jobId.startsWith('job-'));
+    assert.ok(colabBundle.bridgeToken.startsWith('ucs_bridge_'));
+    const parsedColabNb = JSON.parse(colabBundle.ipynbJson);
+    assert.equal(parsedColabNb.nbformat, 4);
+    assert.ok(colabBundle.ipynbJson.includes('/api/bridge/sync-back'));
+
+    const kaggleBundle = prepareColabOrKaggleBundle({
+      platform: 'kaggle',
+      baseModelId: 'unsloth/Qwen3-8B-unsloth-bnb-4bit',
+      rawContent: csvInput,
+      kaggleUsername: 'slimani',
+      kaggleKernelSlug: 'qwen3-qlora-test',
+    });
+    assert.ok(kaggleBundle.kaggleMetadata);
+    assert.equal(kaggleBundle.kaggleMetadata?.id, 'slimani/qwen3-qlora-test');
+    assert.equal(kaggleBundle.kaggleMetadata?.enable_gpu, true);
+
+    assert.throws(() => {
+      importColabOrKaggleResults({
+        jobId: colabBundle.jobId,
+        bridgeToken: 'wrong-token',
+        requireBridgeAuth: true,
+        trainerStateJson: JSON.stringify({ log_history: [{ step: 10, loss: 0.42 }] }),
+      });
+    }, /Invalid bridgeToken/);
+
+    const synced = importColabOrKaggleResults({
+      jobId: colabBundle.jobId,
+      bridgeToken: colabBundle.bridgeToken,
+      requireBridgeAuth: true,
+      platform: 'google-colab',
+      trainerStateJson: JSON.stringify({
+        log_history: [
+          { step: 10, loss: 0.85, epoch: 0.5 },
+          { step: 20, loss: 0.41, eval_loss: 0.44, epoch: 1.0 },
+        ],
+      }),
+      artifactManifestJson: JSON.stringify({
+        base_model_id: 'unsloth/Qwen3-8B-unsloth-bnb-4bit',
+        method: 'QLoRA',
+        global_step: 20,
+        final_train_loss: 0.41,
+        gpu_name: 'Tesla T4 16GB',
+        artifact_files: { 'adapter_model.safetensors': { size_bytes: 167772160 } },
+      }),
+    });
+    assert.equal(synced.ok, true);
+    assert.equal(synced.jobStatus, 'Completed');
+    assert.equal(synced.parsedMetricsCount, 2);
+    assert.ok(synced.registeredModel?.name.includes('colab'));
   });
 });
 

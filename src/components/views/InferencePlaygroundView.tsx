@@ -47,6 +47,7 @@ interface ApiKeySafe {
 export const InferencePlaygroundView: React.FC<InferencePlaygroundViewProps> = ({
   projectId,
   models,
+  onRefreshWorkspace,
 }) => {
   const [tab, setTab] = useState<'playground' | 'hosting' | 'gateway' | 'resources'>('playground');
   const [engines, setEngines] = useState<EngineSpec[]>([]);
@@ -118,21 +119,119 @@ export const InferencePlaygroundView: React.FC<InferencePlaygroundViewProps> = (
     licenseNotice: string;
   } | null>(null);
 
+  // Pure C99 SSD-Streamed QLoRA CPU Training (<= 8 GB RAM) & Scale Planner
+  const [cEngineMeta, setCEngineMeta] = useState<{
+    mode: string;
+    binaryCompiled: boolean;
+    binaryBytes: number | null;
+    sourceBytes: number;
+  } | null>(null);
+  const [cPlanScale, setCPlanScale] = useState<'small' | 'medium' | 'large' | 'trillion'>('trillion');
+  const [cPlanResult, setCPlanResult] = useState<{
+    paramsBillion: number;
+    ssdBaseWeightsGb: number;
+    ramBudgetMb: number;
+    loraPlusAdamwMb: number;
+    activationCheckpointMb: number;
+    ssdLruCacheMb: number;
+    lruCacheSlots: number;
+    estimatedTotalCpuRamMb: number;
+    fitsUnder8GbCpu: boolean;
+  } | null>(null);
+  const [cPlanBusy, setCPlanBusy] = useState(false);
+  const [cTrainSteps, setCTrainSteps] = useState(25);
+  const [cTrainRank, setCTrainRank] = useState(8);
+  const [cTrainSave, setCTrainSave] = useState(false);
+  const [cTrainBusy, setCTrainBusy] = useState(false);
+  const [cTrainError, setCTrainError] = useState<string | null>(null);
+  const [cTrainResult, setCTrainResult] = useState<{
+    stdout: string;
+    loraWeightsBytes: number;
+    savedJobId: string | null;
+    savedModelId: string | null;
+    trainerState: {
+      global_step: number;
+      log_history: Array<{ step: number; loss: number; grad_norm: number; learning_rate: number }>;
+    } | null;
+    artifactManifest: {
+      final_train_loss?: number;
+      peak_cpu_ram_mb?: number;
+      ram_budget_mb?: number;
+      gpu_name?: string;
+    } | null;
+  } | null>(null);
+
+  const C_SCALE_PRESETS = {
+    small: { label: 'Small 3B Dense', paramsBillion: 3, layers: 28, dim: 2048, hiddenDim: 8192, experts: 1, topK: 1, loraRank: 16, ramBudgetMb: 4096 },
+    medium: { label: 'Medium 8B Dense', paramsBillion: 8, layers: 32, dim: 4096, hiddenDim: 14336, experts: 1, topK: 1, loraRank: 16, ramBudgetMb: 6144 },
+    large: { label: 'Large 70B Dense', paramsBillion: 70, layers: 80, dim: 8192, hiddenDim: 28672, experts: 1, topK: 1, loraRank: 8, ramBudgetMb: 8192 },
+    trillion: { label: 'Kimi K3 2.78T MoE', paramsBillion: 2780, layers: 61, dim: 7168, hiddenDim: 2048, experts: 384, topK: 8, loraRank: 8, ramBudgetMb: 8192 },
+  } as const;
+
+  async function runCScalePlan(scale: 'small' | 'medium' | 'large' | 'trillion') {
+    setCPlanScale(scale);
+    setCPlanBusy(true);
+    try {
+      const preset = C_SCALE_PRESETS[scale];
+      const res = await fetch('/api/hosting/c-engine/plan', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(preset),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setCPlanResult(data.plan || null);
+      }
+    } finally {
+      setCPlanBusy(false);
+    }
+  }
+
+  async function runCTrainVerification() {
+    setCTrainBusy(true);
+    setCTrainError(null);
+    try {
+      const res = await fetch('/api/hosting/c-engine/train-test', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          steps: cTrainSteps,
+          loraRank: cTrainRank,
+          ramBudgetMb: 8192,
+          saveToWorkspace: cTrainSave,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+      setCTrainResult(data);
+      if (data.savedJobId) {
+        onRefreshWorkspace();
+      }
+    } catch (err) {
+      setCTrainError(err instanceof Error ? err.message : 'C99 QLoRA training verification failed.');
+    } finally {
+      setCTrainBusy(false);
+    }
+  }
+
   async function loadAll() {
-    const [eRes, dRes, kRes, rRes] = await Promise.all([
+    const [eRes, dRes, kRes, rRes, cRes] = await Promise.all([
       fetch('/api/hosting/engines'),
       fetch('/api/v1/deployments'),
       fetch('/api/hosting/api-keys'),
       fetch('/api/hosting/resources'),
+      fetch('/api/hosting/c-engine'),
     ]);
     if (eRes.ok) setEngines((await eRes.json()).engines || []);
     if (dRes.ok) setDeployments((await dRes.json()).deployments || []);
     if (kRes.ok) setApiKeys((await kRes.json()).keys || []);
     if (rRes.ok) setResources(await rRes.json());
+    if (cRes.ok) setCEngineMeta(await cRes.json());
   }
 
   useEffect(() => {
     loadAll();
+    runCScalePlan('trillion');
   }, []);
 
   async function sendPlaygroundMessage(e: React.FormEvent) {
@@ -652,25 +751,144 @@ export const InferencePlaygroundView: React.FC<InferencePlaygroundViewProps> = (
             )}
           </form>
 
-          <section className="p-5 rounded-lg bg-white dark:bg-[#12151d] border border-slate-200 dark:border-white/[0.08] space-y-3">
+          <section className="p-5 rounded-lg bg-white dark:bg-[#12151d] border border-slate-200 dark:border-white/[0.08] space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="font-semibold text-sm flex items-center gap-2">
                 <Terminal className="w-4 h-4 text-emerald-500" />
-                <span>Pure C99 SSD-Streaming MoE Engine (kimi-k3-in-c Architecture)</span>
+                <span>Pure C99 SSD-Streamed QLoRA Training & Inference Engine (&lt;= 8 GB CPU RAM, No GPU)</span>
               </div>
               <span className="text-[11px] font-mono text-emerald-600 dark:text-emerald-400">
-                C99 binary verified (21 KB · bit-identical LRU-2)
+                {cEngineMeta?.binaryCompiled
+                  ? `Compiled C99 (${Math.round((cEngineMeta.binaryBytes || 0) / 1024)} KB) · <= 8 GB CPU RAM`
+                  : 'C99 QLoRA + MoE Engine Ready'}
               </span>
             </div>
-            <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-              Repository includes a real, zero-dependency pure C99 engine (<span className="font-mono">workers/c-streaming-moe/streaming_moe.c</span>) with packed 4-bit block quantization, sparse Top-K routing, and disk-backed LRU expert caching (compiled cleanly with <span className="font-mono">-std=c99 -O2 -Wall -Wextra -Werror</span>). Strictly <strong>inference only</strong> (not training). For the full official 2.78T Moonshot AI Kimi K3 checkpoint (~1.56 TB MXFP4), run <span className="font-mono">FareedKhan-dev/kimi-k3-in-c</span> on a host with ≥ 8.24 GB RAM and ~1.7 TB free NVMe SSD (~26–30+ s/token on 8 GB RAM).
-            </p>
-            <pre className="p-3.5 rounded bg-[#0d1017] text-slate-200 border border-white/[0.08] text-[11px] font-mono overflow-x-auto">{`# Local build of included C99 engine:
-cd workers/c-streaming-moe && make && make doctor && make test
 
-# Official 2.78T Kimi K3 checkpoint (requires >=8.24 GB RAM + ~1.7 TB NVMe SSD):
+            <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+              Includes a real, zero-dependency pure C99 QLoRA trainer & inference runtime (<span className="font-mono">workers/c-streaming-moe/streaming_moe.c</span>) with 4-bit block quantization, 64-bit NVMe SSD streaming via bounded LRU cache, activation checkpointing, exact analytical SwiGLU/RMSNorm autograd, and AdamW optimization — enabling <strong>local CPU-only training & inference without a GPU within &lt;= 8 GB CPU RAM</strong> for Small (3B), Medium (8B), Large (70B), and Trillion MoE (2.78T) checkpoints.
+            </p>
+
+            {/* Scale Planner (<= 8 GB CPU RAM) */}
+            <div className="p-3.5 rounded bg-slate-50 dark:bg-[#0d1017] border border-slate-200 dark:border-white/[0.06] space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="text-xs font-semibold">Live C99 &lt;= 8 GB CPU Memory Planner (Dense &amp; MoE)</div>
+                <div className="flex flex-wrap gap-1.5">
+                  {(['small', 'medium', 'large', 'trillion'] as const).map((tier) => (
+                    <button
+                      key={tier}
+                      type="button"
+                      onClick={() => runCScalePlan(tier)}
+                      disabled={cPlanBusy}
+                      className={`px-2.5 py-1 rounded text-[11px] font-medium border ${
+                        cPlanScale === tier
+                          ? 'bg-emerald-600 text-white border-emerald-600'
+                          : 'border-slate-300 dark:border-white/[0.1] hover:bg-slate-100 dark:hover:bg-white/[0.05]'
+                      }`}
+                    >
+                      {C_SCALE_PRESETS[tier].label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              {cPlanResult && (
+                <div className="grid grid-cols-2 md:grid-cols-5 gap-2 text-[11px] font-mono">
+                  <div className="p-2 rounded bg-white dark:bg-[#12151d] border border-slate-200 dark:border-white/[0.06]">
+                    <div className="text-slate-500">SSD Base (Q4)</div>
+                    <div className="font-semibold">{cPlanResult.ssdBaseWeightsGb} GB</div>
+                  </div>
+                  <div className="p-2 rounded bg-white dark:bg-[#12151d] border border-slate-200 dark:border-white/[0.06]">
+                    <div className="text-slate-500">LoRA + AdamW</div>
+                    <div className="font-semibold">{cPlanResult.loraPlusAdamwMb} MB</div>
+                  </div>
+                  <div className="p-2 rounded bg-white dark:bg-[#12151d] border border-slate-200 dark:border-white/[0.06]">
+                    <div className="text-slate-500">Act. Checkpoints</div>
+                    <div className="font-semibold">{cPlanResult.activationCheckpointMb} MB</div>
+                  </div>
+                  <div className="p-2 rounded bg-white dark:bg-[#12151d] border border-slate-200 dark:border-white/[0.06]">
+                    <div className="text-slate-500">LRU Disk Cache</div>
+                    <div className="font-semibold">{cPlanResult.ssdLruCacheMb} MB ({cPlanResult.lruCacheSlots} slots)</div>
+                  </div>
+                  <div className="p-2 rounded bg-white dark:bg-[#12151d] border border-emerald-500/30">
+                    <div className="text-slate-500">Peak CPU RAM Cap</div>
+                    <div className="font-semibold text-emerald-500">
+                      {(cPlanResult.estimatedTotalCpuRamMb / 1024).toFixed(2)} GB ({cPlanResult.fitsUnder8GbCpu ? '<= 8 GB OK' : 'Exceeds'})
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Live C99 QLoRA Training Execution Controls */}
+            <div className="p-3.5 rounded bg-slate-50 dark:bg-[#0d1017] border border-slate-200 dark:border-white/[0.06] space-y-3">
+              <div className="flex flex-wrap items-center gap-3 text-xs">
+                <label className="flex items-center gap-1.5">
+                  <span className="text-slate-500">Steps:</span>
+                  <input
+                    type="number"
+                    min={5}
+                    max={100}
+                    value={cTrainSteps}
+                    onChange={(e) => setCTrainSteps(Number(e.target.value))}
+                    className="w-16 px-2 py-1 rounded font-mono bg-white dark:bg-[#171b24] border border-slate-200 dark:border-white/[0.08]"
+                  />
+                </label>
+                <label className="flex items-center gap-1.5">
+                  <span className="text-slate-500">LoRA Rank:</span>
+                  <input
+                    type="number"
+                    min={2}
+                    max={64}
+                    value={cTrainRank}
+                    onChange={(e) => setCTrainRank(Number(e.target.value))}
+                    className="w-16 px-2 py-1 rounded font-mono bg-white dark:bg-[#171b24] border border-slate-200 dark:border-white/[0.08]"
+                  />
+                </label>
+                <label className="flex items-center gap-1.5 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={cTrainSave}
+                    onChange={(e) => setCTrainSave(e.target.checked)}
+                  />
+                  <span>Save run &amp; .k3l adapter to Studio Jobs/Models</span>
+                </label>
+                <button
+                  type="button"
+                  onClick={runCTrainVerification}
+                  disabled={cTrainBusy}
+                  className="ml-auto inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-medium"
+                >
+                  <Play className="w-3.5 h-3.5" />
+                  <span>{cTrainBusy ? 'Executing C99 Trainer...' : 'Run Real C99 QLoRA Training'}</span>
+                </button>
+              </div>
+
+              {cTrainError && <div className="text-xs text-rose-500">{cTrainError}</div>}
+
+              {cTrainResult && (
+                <div className="space-y-2">
+                  <pre className="p-3 rounded bg-[#080a0f] text-emerald-300 border border-white/[0.08] text-[11px] font-mono overflow-x-auto whitespace-pre-wrap">
+                    {cTrainResult.stdout}
+                  </pre>
+                  {cTrainResult.artifactManifest && (
+                    <div className="flex flex-wrap gap-3 text-[11px] font-mono text-slate-500 dark:text-slate-400">
+                      <span>Final Loss: <strong>{cTrainResult.artifactManifest.final_train_loss}</strong></span>
+                      <span>OS Peak RSS (VmHWM): <strong>{cTrainResult.artifactManifest.peak_cpu_ram_mb} MB</strong></span>
+                      <span>.k3l Artifact: <strong>{Math.round(cTrainResult.loraWeightsBytes / 1024)} KB</strong></span>
+                      {cTrainResult.savedJobId && (
+                        <span className="text-emerald-500">Saved Job {cTrainResult.savedJobId} &amp; Model {cTrainResult.savedModelId}</span>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            <pre className="p-3.5 rounded bg-[#0d1017] text-slate-200 border border-white/[0.08] text-[11px] font-mono overflow-x-auto">{`# Compile & verify local C99 SSD-Streamed QLoRA Training + Inference (<= 8 GB CPU RAM):
+cd workers/c-streaming-moe && make && make doctor && make test && make train-test
+
+# Official 2.78T Kimi K3 checkpoint (~1.56 TB Q4 NVMe SSD, <= 8 GB CPU RAM):
 git clone https://github.com/FareedKhan-dev/kimi-k3-in-c.git
-cd kimi-k3-in-c && make && ./scripts/k3-doctor.sh`}</pre>
+./streaming_moe --plan --params-b 2780 --layers 61 --dim 7168 --hidden-dim 2048 --experts 384 --top-k 8 --ram-budget-mb 8192 --json`}</pre>
             <div className="flex flex-wrap gap-2">
               <button
                 type="button"
@@ -702,13 +920,13 @@ cd kimi-k3-in-c && make && ./scripts/k3-doctor.sh`}</pre>
                 type="button"
                 onClick={() =>
                   navigator.clipboard?.writeText(
-                    'git clone https://github.com/FareedKhan-dev/kimi-k3-in-c.git\ncd kimi-k3-in-c && make && ./scripts/k3-doctor.sh'
+                    'cd workers/c-streaming-moe && make && make doctor && make test && make train-test'
                   )
                 }
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-slate-300 dark:border-white/[0.12] text-xs font-medium hover:bg-slate-50 dark:hover:bg-white/[0.04]"
               >
                 <Copy className="w-3.5 h-3.5" />
-                <span>Copy kimi-k3-in-c Commands</span>
+                <span>Copy C99 Build &amp; Train Commands</span>
               </button>
             </div>
           </section>

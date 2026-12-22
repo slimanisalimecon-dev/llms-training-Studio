@@ -11,6 +11,11 @@ import {
   INFERENCE_ENGINES,
   validateDeploymentTransition,
 } from './hostingEngine.ts';
+import {
+  getCEnginePaths,
+  runCEnginePlan,
+  runCEngineTrainingVerification,
+} from './cEngineRunner.ts';
 import { loadDb, saveDb } from './store.ts';
 import type { HostedDeployment, HostingMode, InferenceEngineId } from '../src/types.ts';
 
@@ -52,32 +57,71 @@ hostingRouter.get('/engines', (_req: Request, res: Response) => {
 });
 
 hostingRouter.get('/c-engine', (_req: Request, res: Response) => {
-  const dir = path.resolve(process.cwd(), 'workers', 'c-streaming-moe');
-  const srcPath = path.join(dir, 'streaming_moe.c');
-  const mkPath = path.join(dir, 'Makefile');
-  const binPath = path.join(dir, 'streaming_moe');
+  const { srcPath, makefilePath, binPath } = getCEnginePaths();
 
   const sourceCode = fs.existsSync(srcPath) ? fs.readFileSync(srcPath, 'utf8') : '';
-  const makefile = fs.existsSync(mkPath) ? fs.readFileSync(mkPath, 'utf8') : '';
+  const makefile = fs.existsSync(makefilePath) ? fs.readFileSync(makefilePath, 'utf8') : '';
   const binExists = fs.existsSync(binPath);
   const binBytes = binExists ? fs.statSync(binPath).size : null;
 
   res.json({
     available: sourceCode.length > 0,
-    mode: 'INFERENCE ONLY (NOT training)',
+    mode: 'SSD-Streamed QLoRA Training + Sparse/Dense Inference (<= 8 GB CPU RAM, No GPU)',
+    ramCeilingGb: 8.0,
+    ramCeilingMb: 8192,
+    capabilities: [
+      '4-bit Q4_0 SSD streaming via bounded LRU RAM cache (<= 8 GB CPU RAM)',
+      'Exact analytical autograd + AdamW + activation checkpointing for QLoRA fine-tuning',
+      'Supports Small (1B-3B), Medium (7B-32B), Large (70B), and Trillion MoE (2.78T) checkpoints',
+      'Exports trainer_state.json, artifact_manifest.json, and binary lora_weights.k3l',
+    ],
     sourceBytes: Buffer.byteLength(sourceCode, 'utf8'),
     binaryCompiled: binExists,
     binaryBytes: binBytes,
     officialRepoUrl: 'https://github.com/FareedKhan-dev/kimi-k3-in-c',
     kimiRequirements: {
-      minRamGb: 8.24,
+      maxCpuRamGb: 8.0,
       freeNvmeTb: 1.7,
       checkpointSizeTb: 1.56,
-      typicalSpeed: '~26-30+ s/token on 8 GB RAM',
+      typicalSpeed: 'NVMe SSD bandwidth bound (~26-30+ s/token inference on 8 GB RAM)',
     },
     sourceCode,
     makefile,
   });
+});
+
+hostingRouter.post('/c-engine/plan', async (req: Request, res: Response) => {
+  try {
+    const plan = await runCEnginePlan({
+      paramsBillion: req.body?.paramsBillion,
+      layers: req.body?.layers,
+      dim: req.body?.dim,
+      hiddenDim: req.body?.hiddenDim,
+      experts: req.body?.experts,
+      topK: req.body?.topK,
+      loraRank: req.body?.loraRank,
+      ramBudgetMb: req.body?.ramBudgetMb,
+    });
+    res.json({ plan });
+  } catch (err) {
+    res.status(500).json({ error: err instanceof Error ? err.message : 'C99 memory planner failed.' });
+  }
+});
+
+hostingRouter.post('/c-engine/train-test', async (req: Request, res: Response) => {
+  try {
+    const result = await runCEngineTrainingVerification({
+      steps: req.body?.steps,
+      loraRank: req.body?.loraRank,
+      learningRate: req.body?.learningRate,
+      ramBudgetMb: req.body?.ramBudgetMb,
+      saveToWorkspace: Boolean(req.body?.saveToWorkspace),
+      modelName: typeof req.body?.modelName === 'string' ? req.body.modelName : undefined,
+    });
+    res.json(result);
+  } catch (err) {
+    res.status(500).json({ error: err instanceof Error ? err.message : 'C99 QLoRA training execution failed.' });
+  }
 });
 
 hostingRouter.get('/resources', (_req: Request, res: Response) => {
