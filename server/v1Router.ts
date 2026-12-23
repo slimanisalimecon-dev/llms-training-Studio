@@ -12,6 +12,7 @@ import {
 } from './stateMachine.ts';
 import { loadDb, saveDb } from './store.ts';
 import { auditExistingJob, auditTrainingRun } from './trainingAuditor.ts';
+import { runAgentTest } from './agentRunner.ts';
 import { broadcastTrainingEvent, getConnectedClientsCount } from './wsHub.ts';
 import type { TrainingJob } from '../src/types.ts';
 
@@ -721,23 +722,37 @@ v1Router.post('/agents/:id/run', async (req: Request, res: Response) => {
     res.status(400).json({ error: 'input is required.' });
     return;
   }
-  const start = Date.now();
+  const mode =
+    req.body?.mode === 'endpoint' || req.body?.mode === 'gemini' || req.body?.mode === 'rag-tool'
+      ? req.body.mode
+      : 'rag-tool';
   try {
-    const ai = getGeminiClient();
-    const interaction = await ai.interactions.create({
-      model: 'gemini-helium',
-      input,
-      system_instruction: `${agent.systemPrompt}\n(Agent role: ${agent.role})`,
-      store: false,
+    const result = await runAgentTest({
+      agentId: agent.id,
+      message: input,
+      mode,
+      includeAllWorkspaceKnowledge:
+        typeof req.body?.includeAllWorkspaceKnowledge === 'boolean'
+          ? req.body.includeAllWorkspaceKnowledge
+          : undefined,
+      endpointUrl: typeof req.body?.endpointUrl === 'string' ? req.body.endpointUrl : undefined,
+      apiKey: typeof req.body?.apiKey === 'string' ? req.body.apiKey : undefined,
+      modelOverride: typeof req.body?.modelOverride === 'string' ? req.body.modelOverride : undefined,
     });
     res.json({
       agent_id: agent.id,
       status: 'completed',
-      duration_ms: Date.now() - start,
-      output: interaction.output_text || '',
+      mode: result.mode,
+      provenance: result.provenance,
+      duration_ms: result.latencyMs,
+      output: result.reply,
+      retrieved_chunks: result.retrievedChunks,
+      memory_hits: result.memoryHits,
+      tool_traces: result.toolTraces,
     });
   } catch (err) {
-    res.status(503).json({
+    const statusCode = (err as Error & { statusCode?: number }).statusCode || 503;
+    res.status(statusCode).json({
       agent_id: agent.id,
       status: 'unavailable',
       error: err instanceof Error ? err.message : 'Agent runtime provider not configured.',

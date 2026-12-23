@@ -480,7 +480,11 @@ export const MultiAgentLabView: React.FC<MultiAgentLabViewProps> = ({
       const targetRealAgent = agents[0];
       const endpoint = targetRealAgent ? `/api/v1/agents/${targetRealAgent.id}/run` : '/api/assistant/chat';
       const body = targetRealAgent
-        ? { input: `[${agent.title} · ${agent.role}] ${text}` }
+        ? {
+            input: `[${agent.title} · ${agent.role}] ${text}`,
+            mode: 'rag-tool',
+            includeAllWorkspaceKnowledge: true,
+          }
         : { message: text, systemPrompt: `${agent.title} (${agent.role}): ${agent.description}` };
       const res = await fetch(endpoint, {
         method: 'POST',
